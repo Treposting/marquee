@@ -8,6 +8,35 @@ struct LibraryItem: Codable, Identifiable, Hashable {
     var posterName: String?
     var isVideo: Bool
     var date: Date
+    /// The text and QR code contents in a screenshot, for searching; "" when there's none,
+    /// nil until it's been read.
+    var text: String? = nil
+}
+
+/// Searching the Library by the text in captures.
+enum LibrarySearch {
+    /// Whether an item's text contains the query, ignoring case and accents.
+    static func matches(_ item: LibraryItem, _ query: String) -> Bool {
+        let query = query.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return true }
+        return item.text?.localizedStandardContains(query) ?? false
+    }
+
+    /// The line where the query was found, shortened around it, to show under a result.
+    static func snippet(in text: String, for query: String, length: Int = 60) -> String? {
+        let query = query.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty,
+              let line = text.split(whereSeparator: \.isNewline).first(where: { $0.localizedStandardContains(query) })
+        else { return nil }
+        let line = String(line).trimmingCharacters(in: .whitespaces)
+        guard line.count > length, let found = line.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) else {
+            return line
+        }
+        let start = line.distance(from: line.startIndex, to: found.lowerBound)
+        let from = max(0, min(start - length / 3, line.count - length))
+        let slice = String(line.dropFirst(from).prefix(length))
+        return (from > 0 ? "…" : "") + slice + (from + length < line.count ? "…" : "")
+    }
 }
 
 /// Keeps a copy of recent screenshots and recordings in
@@ -31,6 +60,8 @@ final class CaptureLibrary: ObservableObject {
         directory = support.appendingPathComponent("Marquee/Library", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         load()
+        // Catch up on captures from before text search, once launch has settled.
+        runAfter(15) { [weak self] in self?.readText() }
     }
 
     // MARK: - Adding
@@ -57,6 +88,27 @@ final class CaptureLibrary: ObservableObject {
         items.insert(LibraryItem(id: id, fileName: fileName, posterName: posterName, isVideo: capture.isVideo, date: capture.date), at: 0)
         trim()
         save()
+        readText()
+    }
+
+    // MARK: - Text, for searching
+
+    private var reading = false
+
+    /// Reads the text in screenshots that haven't been read yet, one at a time and on the Mac
+    /// only (Vision), so the Library can be searched by it.
+    func readText() {
+        guard !reading, let item = items.first(where: { !$0.isVideo && $0.text == nil }) else { return }
+        reading = true
+        TextRecognizer.recognize(imageAt: fileURL(for: item), fast: true) { [weak self] content in
+            guard let self else { return }
+            self.reading = false
+            if let index = self.items.firstIndex(where: { $0.id == item.id }) {
+                self.items[index].text = content.clipboardText
+                self.save()
+            }
+            self.readText()
+        }
     }
 
     // MARK: - Files
@@ -113,7 +165,13 @@ final class CaptureLibrary: ObservableObject {
         guard !item.isVideo, let image = NSImage(contentsOf: fileURL(for: item)) else { return }
         let capture = Capture(url: fileURL(for: item), image: image)
         editing[item.id] = capture.$image.dropFirst().sink { [weak self] _ in
-            self?.revision += 1
+            guard let self else { return }
+            self.revision += 1
+            // Annotating can add text: read it again.
+            if let index = self.items.firstIndex(where: { $0.id == item.id }) {
+                self.items[index].text = nil
+                self.readText()
+            }
         }
         QuickAccessManager.shared.openEditor(for: capture)
     }

@@ -38,10 +38,12 @@ struct RecognizedContent: Equatable {
 /// On-device text and QR code recognition with Apple's Vision framework (the engine behind
 /// Live Text).
 enum TextRecognizer {
-    static func recognize(imageAt url: URL, completion: @escaping @MainActor (RecognizedContent) -> Void) {
-        DispatchQueue.global(qos: .userInitiated).async {
+    /// `fast` trades some accuracy for much less work, for reading captures in the background.
+    static func recognize(imageAt url: URL, fast: Bool = false,
+                          completion: @escaping @MainActor (RecognizedContent) -> Void) {
+        DispatchQueue.global(qos: fast ? .utility : .userInitiated).async {
             let textRequest = VNRecognizeTextRequest()
-            textRequest.recognitionLevel = .accurate
+            textRequest.recognitionLevel = fast ? .fast : .accurate
             textRequest.usesLanguageCorrection = true
             textRequest.automaticallyDetectsLanguage = true
             // QR codes, plus the other symbologies Vision reads (Aztec, Data Matrix, PDF417, EAN…).

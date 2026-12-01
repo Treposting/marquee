@@ -9,6 +9,7 @@ All notable changes to Marquee. Versions follow [semantic versioning](https://se
 - **Crop** (C) in the annotation editor: drag over the part to keep. Copy, Save and backgrounds use the cropped picture, and Reset or Undo brings the rest back.
 - **Spotlight** (S): drag over what matters and everything else is dimmed. **Magnifier** (M): drag a circle to show that spot twice as large.
 - **Text on a box**: turn on **Box** with the Text tool to put new text on a rounded box of its color, so it reads on any background.
+- **Search captures by their text.** The Library has a search field that finds screenshots by the words and QR codes in them ("that error from yesterday"). Marquee reads the text on your Mac, never online, as you take screenshots, and catches up on older ones in the background. Results show the line that matched.
 
 ## 0.5.22 — 2026-12-01
 

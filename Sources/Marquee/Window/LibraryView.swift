@@ -7,6 +7,7 @@ struct LibraryView: View {
     @ObservedObject var library = CaptureLibrary.shared
     @AppStorage(Preferences.Key.keepLibrary.rawValue) private var keepLibrary = true
     @State private var filter: Filter = .all
+    @State private var query = ""
     @State private var confirmClear = false
 
     enum Filter: String, CaseIterable, Identifiable {
@@ -22,16 +23,25 @@ struct LibraryView: View {
     }
 
     private var items: [LibraryItem] {
+        let shown: [LibraryItem]
         switch filter {
-        case .all: return library.items
-        case .screenshots: return library.items.filter { !$0.isVideo }
-        case .recordings: return library.items.filter(\.isVideo)
+        case .all: shown = library.items
+        case .screenshots: shown = library.items.filter { !$0.isVideo }
+        case .recordings: shown = library.items.filter(\.isVideo)
         }
+        return shown.filter { LibrarySearch.matches($0, query) }
     }
+
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    /// Screenshots whose text hasn't been read yet, so a search may still be missing some.
+    private var unread: Int { library.items.filter { !$0.isVideo && $0.text == nil }.count }
 
     var body: some View {
         VStack(spacing: 0) {
             PageHeader(title: "Library", subtitle: subtitle) {
+                GlassSearchField(text: $query, prompt: "Search text in captures", width: 220)
+                    .help("Finds screenshots by the words and QR codes in them, read on your Mac")
                 Picker("Show", selection: $filter) {
                     ForEach(Filter.allCases) { Text($0.rawValue).tag($0) }
                 }
@@ -47,13 +57,26 @@ struct LibraryView: View {
                 }
             }
 
-            if items.isEmpty {
+            if searching && unread > 0 {
+                Label("Still reading the text in \(unread) screenshot\(unread == 1 ? "" : "s"); results may be missing some.",
+                      systemImage: "text.viewfinder")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Page.gutter)
+                    .padding(.bottom, 10)
+            }
+            if items.isEmpty && searching {
+                PageEmptyState(symbol: "magnifyingglass", title: "No captures contain \u{201C}\(query)\u{201D}",
+                               message: "Search looks for words and QR codes in screenshots. Try fewer or different words.")
+            } else if items.isEmpty {
                 EmptyLibrary(keepLibrary: keepLibrary)
             } else {
                 ScrollView {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 18)], spacing: 20) {
                         ForEach(items) { item in
-                            LibraryTile(item: item, revision: library.revision)
+                            LibraryTile(item: item, revision: library.revision,
+                                        match: searching ? item.text.flatMap { LibrarySearch.snippet(in: $0, for: query) } : nil)
                         }
                     }
                     .padding(.horizontal, Page.gutter)
@@ -72,6 +95,8 @@ struct LibraryView: View {
 private struct LibraryTile: View {
     let item: LibraryItem
     let revision: Int
+    /// While searching: the line that matched.
+    var match: String? = nil
     @State private var hovering = false
 
     var body: some View {
@@ -111,6 +136,14 @@ private struct LibraryTile: View {
             }
             .frame(height: 18)
             .padding(.horizontal, 2)
+            if let match {
+                Text(match)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .padding(.horizontal, 2)
+                    .accessibilityLabel("Contains: \(match)")
+            }
         }
         // The thumbnail and its date share one card; its corners match the tile's.
         .padding(8)
