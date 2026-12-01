@@ -25,7 +25,10 @@ concurrency:
 
 jobs:
   release:
-    runs-on: macos-26
+    # Your own Mac when the repository variable MAC_RUNNER is "self-hosted" (Settings →
+    # Secrets and variables → Actions → Variables), else GitHub's. Pull requests from others
+    # never run on your Mac.
+    runs-on: ${{ (vars.MAC_RUNNER == 'self-hosted') && fromJSON('["self-hosted", "macOS", "marquee"]') || 'macos-26' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,9 +38,18 @@ jobs:
       # controls on macOS 26 and 27 (apps built with older SDKs keep the old look).
       - name: Select Xcode 26
         run: |
-          XCODE="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          # The newest Xcode 26 or later, on GitHub's Macs (Xcode_26.x.app) or your own
+          # (Xcode.app, Xcode-beta.app…). DEVELOPER_DIR instead of sudo xcode-select, so it
+          # never asks for a password on a self-hosted Mac.
+          XCODE=""
+          for app in /Applications/Xcode*.app; do
+            v="$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$app/Contents/Info.plist" 2>/dev/null || echo 0)"
+            if [ "${v%%.*}" -ge 26 ] 2>/dev/null; then echo "$v $app"; fi
+          done | sort -V | tail -1 | cut -d' ' -f2- > "$RUNNER_TEMP/xcode"
+          XCODE="$(cat "$RUNNER_TEMP/xcode")"
+          if [ -z "$XCODE" ]; then echo "::error::Xcode 26 or later isn't installed in /Applications"; exit 1; fi
           echo "Using $XCODE"
-          sudo xcode-select -s "$XCODE/Contents/Developer"
+          echo "DEVELOPER_DIR=$XCODE/Contents/Developer" >> "$GITHUB_ENV"
 
       - name: Resolve version
         id: version
@@ -172,3 +184,9 @@ jobs:
               version: `v${version}`,
               url: `https://github.com/${context.repo.owner}/${context.repo.repo}/releases/tag/v${version}`,
             });
+
+      # A self-hosted Mac keeps its keychain list between jobs: remove the temporary keychain
+      # even when a step failed.
+      - name: Remove the temporary keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
