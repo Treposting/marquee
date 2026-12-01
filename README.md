@@ -37,6 +37,9 @@ A free, open-source menu-bar app for macOS that takes screenshots and screen rec
 
 ## What's new
 
+**0.5.22**
+- **Annotate any image**: open a picture from Finder (Open With → Marquee, or Quick Actions → Annotate with Marquee), drop it on the Dock icon, or use Annotate Image… (⇧⌘O). Save makes an edited copy, so the original stays as it was.
+
 **0.5.21**
 - **Copy Text reads QR codes**: their contents are copied, and links or email addresses in them get the Open Link prompt.
 - **A calmer window**: Liquid Glass stays on the floating controls, while cards and tiles use quiet solid surfaces, following Apple's design guidelines; plus larger small buttons and better Reduce Motion and Increase Contrast support.

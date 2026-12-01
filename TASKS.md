@@ -1,6 +1,6 @@
 # Tasks
 
-Status as of v0.5.21 (2026-11-01). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
+Status as of v0.5.22 (2026-12-01). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Done
 
@@ -8,7 +8,7 @@ Status as of v0.5.21 (2026-11-01). Project context and conventions are in [CLAUD
 - [x] Area, window, full screen, timed (5 s) and OCR capture through `/usr/sbin/screencapture`; Copy Text also reads QR codes and barcodes; links and email addresses get an Open Link prompt
 - [x] Scrolling capture (macOS 14+): select, scroll or Auto-scroll, stitched by row fingerprints; fixed headers/footers once
 - [x] Quick Access overlay: thumbnail sized to the capture; hover shows close/pin/save/annotate (GIF/edit for recordings) in the corners and Copy in the middle; drag out
-- [x] Annotation editor: arrows, shapes, pen, highlight, text, numbered steps, pixelate
+- [x] Annotation editor: arrows, shapes, pen, highlight, text, numbered steps, pixelate; also for image files (Open With, Annotate with Marquee service, Dock drop, Annotate Image… ⇧⌘O), saving an edited copy
 - [x] Pin screenshots above all windows
 - [x] All-in-One (⌥⇧⌘A): toolbar first; editable selection (redraw, move, resize, nudge, ⌫ for whole screen); Screenshot and Record repeat the last target, with an inline Area / Full Screen / Window / Scrolling picker; Copy (⌘C/⌃C), Copy Text, Pin, Color, Settings; keys ↩ F W S R ⇧F ⇧W T P C ,
 - [x] WindowPicker: hover-highlight a window and click to record it
@@ -53,6 +53,7 @@ Status as of v0.5.21 (2026-11-01). Project context and conventions are in [CLAUD
 
 Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, and a line here.
 
+- **0.5.22:** annotate image files from Finder, the Dock and the menus
 - **0.5.21:** Copy Text reads QR codes and barcodes; HIG design pass (glass only on floating controls, content surfaces, color budget, 20 pt targets, Reduce Motion, Increase Contrast, VoiceOver labels)
 - **0.5.20:** Copy Text offers to open links and email addresses it finds (glass prompt: Return opens, Esc closes)
 - **0.5.19:** Marquee for Windows preview: Home card and one-time notification; website Windows links (Windows previews ship as `windows-vX.Y.Z` pre-releases from the `windows-port` branch)
@@ -75,6 +76,7 @@ Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, 
 
 Built and passing CI, but not yet tried by hand:
 
+- [ ] Annotating image files: Open With, the Quick Action/Service, a Dock drop, Annotate Image… (⇧⌘O); Save suggests "(edited).png" beside the original; closing with unsaved marks asks
 - [ ] Copy Text on a QR code (a link, an email, Wi-Fi text) and on text with a QR code beside it
 - [ ] The window's new content surfaces in light and dark mode, with Increase Contrast, and on macOS 13–15
 - [ ] Copy Text link prompt: one link (Return opens, Esc closes), several links, an email address, closing on an outside click and after 15 s, Reduce Motion
