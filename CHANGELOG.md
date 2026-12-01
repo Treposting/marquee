@@ -4,6 +4,9 @@ All notable changes to Marquee. Versions follow [semantic versioning](https://se
 
 ## Unreleased
 
+### Added
+- **Annotate any image.** Open a picture from your Mac in Marquee's annotation editor (arrows, shapes, text, highlights, numbered steps, redaction): in Finder, right-click it and choose **Open With → Marquee** or **Quick Actions → Annotate with Marquee**, drag it onto Marquee's Dock icon, or choose **Annotate Image…** (⇧⌘O) in the menu bar menu. Your original is never changed: Save suggests an edited copy next to it ("Photo (edited).png"), and closing with unsaved marks asks first. Marquee doesn't become your default image app.
+
 ## 0.5.21 — 2026-11-01
 
 ### Added

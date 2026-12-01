@@ -2,17 +2,28 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// The annotation editor's window, for a capture or for an image file (`source`). For a file,
+/// the window is titled with its name, Save suggests an edited copy beside it, and closing
+/// with marks that weren't saved asks first.
 @MainActor
 final class AnnotationWindowController: NSObject, NSWindowDelegate {
     private let document: AnnotationDocument
+    private let source: URL?
     private let onDone: (NSImage) -> Void
     private var window: NSWindow?
+    /// The marks as last saved (or as opened), to tell whether closing loses work.
+    private var savedAnnotations: [Annotation] = []
     var onClose: (() -> Void)?
 
-    init(image: NSImage, onDone: @escaping (NSImage) -> Void) {
+    init(image: NSImage, source: URL? = nil, onDone: @escaping (NSImage) -> Void) {
         self.document = AnnotationDocument(image: image)
+        self.source = source
         self.onDone = onDone
         super.init()
+    }
+
+    private var hasUnsavedMarks: Bool {
+        source != nil && document.annotations != savedAnnotations
     }
 
     func present() {
@@ -27,7 +38,8 @@ final class AnnotationWindowController: NSObject, NSWindowDelegate {
             styleMask: [.titled, .closable, .resizable, .miniaturizable, .fullSizeContentView],
             backing: .buffered, defer: false
         )
-        window.title = "Annotate"
+        window.title = source?.lastPathComponent ?? "Annotate"
+        window.representedURL = source
         // The floating glass toolbar takes the place of a title bar.
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
@@ -55,26 +67,69 @@ final class AnnotationWindowController: NSObject, NSWindowDelegate {
         Toast.show("Copied to clipboard")
     }
 
-    private func saveAs() {
+    /// Saves a PNG where you choose; for a file, an edited copy beside the original is
+    /// suggested. `then` runs after a successful save (closing the window, say).
+    private func saveAs(then: (@MainActor () -> Void)? = nil) {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = Capture.fileName(for: Date())
-        panel.directoryURL = Preferences.saveFolder
+        if let source {
+            panel.nameFieldStringValue = ImageFileEditor.editedName(for: source)
+            panel.directoryURL = source.deletingLastPathComponent()
+        } else {
+            panel.nameFieldStringValue = Capture.fileName(for: Date())
+            panel.directoryURL = Preferences.saveFolder
+        }
         guard let window else { return }
         panel.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK else { return }
             Task { @MainActor in
                 guard let self, let url = panel.url else { return }
                 let image = self.document.render()
-                try? image.pngData?.write(to: url, options: .atomic)
+                do {
+                    guard let data = image.pngData else { throw CocoaError(.fileWriteUnknown) }
+                    try data.write(to: url, options: .atomic)
+                } catch {
+                    Toast.show("Couldn't save: \(error.localizedDescription)")
+                    return
+                }
+                self.savedAnnotations = self.document.annotations
                 self.onDone(image)
+                Toast.show("Saved \(url.lastPathComponent)")
+                then?()
             }
         }
     }
 
     private func finish() {
         onDone(document.render())
-        window?.close()
+        // performClose, so a file with unsaved marks asks before closing.
+        if source != nil { window?.performClose(nil) } else { window?.close() }
+    }
+
+    /// For an image file with unsaved marks: Save…, Don't Save or Cancel, like any Mac document.
+    func windowShouldClose(_ sender: NSWindow) -> Bool {
+        guard hasUnsavedMarks, let source else { return true }
+        let alert = NSAlert()
+        alert.messageText = "Save your changes to “\(source.lastPathComponent)”?"
+        alert.informativeText = "Your marks are lost if you don't save them. The original image isn't changed either way."
+        alert.addButton(withTitle: "Save…")
+        alert.addButton(withTitle: "Don't Save")
+        alert.addButton(withTitle: "Cancel")
+        alert.beginSheetModal(for: sender) { [weak self] response in
+            Task { @MainActor in
+                guard let self else { return }
+                switch response {
+                case .alertFirstButtonReturn:
+                    self.saveAs { sender.close() }
+                case .alertSecondButtonReturn:
+                    self.savedAnnotations = self.document.annotations
+                    sender.close()
+                default:
+                    break
+                }
+            }
+        }
+        return false
     }
 
     func windowWillClose(_ notification: Notification) {

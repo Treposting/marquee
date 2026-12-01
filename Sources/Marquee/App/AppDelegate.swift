@@ -36,6 +36,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         installMainMenu()
+        // Finder's "Annotate with Marquee" service (NSServices in Info.plist).
+        NSApp.servicesProvider = self
+        NSUpdateDynamicServices()
         AppModel.shared.configure(store: store, monitor: monitor) { [weak self] action in self?.perform(action) }
         AllInOneController.shared.onChoice = { [weak self] choice, screen, rect in
             self?.handleAllInOne(choice, screen: screen, rect: rect)
@@ -43,6 +46,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !Preferences.hasCompletedOnboarding {
             WindowManager.shared.showOnboarding()
         }
+    }
+
+    /// Images opened with Marquee (Finder's Open With, a drop on the Dock icon) open in the
+    /// annotation editor.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        ImageFileEditor.open(urls)
+    }
+
+    /// The "Annotate with Marquee" service: Finder sends the selected image files.
+    @objc func annotateImages(_ pboard: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
+        let urls = pboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        ImageFileEditor.open(urls)
     }
 
     /// Opening Marquee again (Finder, Spotlight, Dock) shows its window.
@@ -132,6 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(actionItem(.measure))
         menu.addItem(actionItem(.pickColor))
         menu.addItem(actionItem(.clipboardHistory))
+        menu.addItem(item("Annotate Image…", #selector(annotateImage)))
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(openSettings), key: ","))
         menu.addItem(item("About Marquee", #selector(showAbout)))
@@ -169,6 +185,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func menuAction(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let action = ShortcutAction(rawValue: raw) else { return }
         perform(action)
+    }
+
+    @objc private func annotateImage() {
+        ImageFileEditor.chooseAndOpen()
     }
 
     @objc private func openMainWindow() {
@@ -370,6 +390,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         let fileMenu = NSMenu(title: "File")
         fileMenu.addItem(item("Open Marquee", #selector(openMainWindow), key: "o"))
+        let annotate = item("Annotate Image…", #selector(annotateImage), key: "o")
+        annotate.keyEquivalentModifierMask = [.command, .shift]
+        fileMenu.addItem(annotate)
         fileMenu.addItem(NSMenuItem(title: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w"))
         main.addItem(submenu(fileMenu))
 
