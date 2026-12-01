@@ -19,6 +19,15 @@ final class AnnotationDocument: ObservableObject {
     }
     /// The shape picked with the select tool (or a redaction picked with the redact tool).
     @Published var selectedID: UUID?
+    /// The background the screenshot is set on, if switched on. The style is remembered.
+    @Published var backdrop = Backdrop.saved {
+        didSet {
+            backdrop.save()
+            if backdrop.fill == .wallpaper, wallpaper == nil { wallpaper = BackdropFill.loadWallpaper() }
+        }
+    }
+    /// The desktop picture, loaded the first time the wallpaper fill is chosen.
+    private(set) var wallpaper: NSImage?
     @Published private var undoStack: [[Annotation]] = []
     @Published private var redoStack: [[Annotation]] = []
 
@@ -209,7 +218,17 @@ final class AnnotationDocument: ObservableObject {
         let renderer = ImageRenderer(content: view)
         renderer.scale = base.pixelScale
         guard let output = renderer.nsImage else { return base }
-        return output
+        return backdrop.enabled ? framed(output) : output
+    }
+
+    /// The annotated image on its backdrop, at the same pixel density.
+    private func framed(_ image: NSImage) -> NSImage {
+        let view = BackdropFrame(style: backdrop, imageSize: size, scale: 1, wallpaper: wallpaper) {
+            Image(nsImage: image).resizable()
+        }
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = baseImage.pixelScale
+        return renderer.nsImage ?? image
     }
 
     private static func promptForText() -> String? {

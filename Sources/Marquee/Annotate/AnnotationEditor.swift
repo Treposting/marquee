@@ -140,6 +140,7 @@ final class AnnotationWindowController: NSObject, NSWindowDelegate {
 @MainActor
 struct AnnotationEditorView: View {
     @ObservedObject var document: AnnotationDocument
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var onCopy: () -> Void
     var onSave: () -> Void
     var onDone: () -> Void
@@ -163,6 +164,9 @@ struct AnnotationEditorView: View {
     /// Wide enough for the full toolbar plus room for the window buttons.
     static let minWidth: CGFloat = 1010
 
+    /// The Background inspector's width, beside the canvas.
+    static let inspectorWidth: CGFloat = 248
+
     /// Room above and below the canvas for the floating bars.
     private static let topClearance: CGFloat = 72
     private static let bottomClearance: CGFloat = 64
@@ -174,30 +178,54 @@ struct AnnotationEditorView: View {
         ZStack {
             GeometryReader { geo in
                 let size = document.size
-                let available = CGSize(width: geo.size.width - 64,
+                let backdrop = document.backdrop
+                // With a background on, the whole framed picture has to fit, beside the inspector.
+                let shown = backdrop.enabled ? backdrop.layout(for: size).canvas : size
+                let side = backdrop.enabled ? Self.inspectorWidth + 24 : 0
+                let available = CGSize(width: geo.size.width - 64 - side,
                                        height: geo.size.height - Self.topClearance - Self.bottomClearance - 8)
-                let scale = max(min(1, available.width / size.width, available.height / size.height), 0.05)
-                canvas(scale: scale)
-                    .frame(width: size.width * scale, height: size.height * scale)
-                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.black.opacity(0.12)))
-                    .shadow(color: .black.opacity(0.22), radius: 18, y: 6)
-                    .position(x: geo.size.width / 2,
+                let scale = max(min(1, available.width / shown.width, available.height / shown.height), 0.05)
+                Group {
+                    if backdrop.enabled {
+                        BackdropFrame(style: backdrop, imageSize: size, scale: scale, wallpaper: document.wallpaper) {
+                            canvas(scale: scale)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .shadow(color: .black.opacity(0.18), radius: 14, y: 4)
+                    } else {
+                        canvas(scale: scale)
+                            .frame(width: size.width * scale, height: size.height * scale)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(.black.opacity(0.12)))
+                            .shadow(color: .black.opacity(0.22), radius: 18, y: 6)
+                    }
+                }
+                    .position(x: (geo.size.width - side) / 2,
                               y: Self.topClearance + (geo.size.height - Self.topClearance - Self.bottomClearance) / 2)
                     .overlay(alignment: .bottom) {
                         HStack(spacing: 12) {
-                            Text("\(Int(size.width)) × \(Int(size.height))  ·  \(Int((scale * 100).rounded()))%")
+                            Text("\(Int(shown.width)) × \(Int(shown.height))  ·  \(Int((scale * 100).rounded()))%")
                                 .font(.system(size: 11, weight: .medium).monospacedDigit())
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 12)
                                 .frame(height: 28)
                                 .glassSurface(Capsule())
-                                .accessibilityLabel("Image \(Int(size.width)) by \(Int(size.height)), shown at \(Int((scale * 100).rounded())) percent")
+                                .accessibilityLabel("Image \(Int(shown.width)) by \(Int(shown.height)), shown at \(Int((scale * 100).rounded())) percent")
+                            backgroundToggle
                             Spacer(minLength: 8)
                             actions
                         }
                         .padding(.horizontal, 16)
                         .padding(.bottom, 14)
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if backdrop.enabled {
+                            BackdropInspector(document: document)
+                                .frame(width: Self.inspectorWidth)
+                                .padding(.top, Self.topClearance)
+                                .padding(.trailing, 16)
+                                .transition(.move(edge: .trailing).combined(with: .opacity))
+                        }
                     }
             }
             .background(
@@ -337,6 +365,25 @@ struct AnnotationEditorView: View {
             IconButton(symbol: "trash", help: "Delete the selected shape (⌫)") { document.deleteSelected() }
                 .disabled(document.selectedID == nil)
         }
+    }
+
+    /// Sets the screenshot on a background (padding, a fill, corners and a shadow), or takes it off.
+    private var backgroundToggle: some View {
+        let on = document.backdrop.enabled
+        return Button {
+            withAnimation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.86)) {
+                document.backdrop.enabled.toggle()
+            }
+        } label: {
+            Label("Background", systemImage: "photo.artframe")
+                .font(.system(size: 12, weight: .semibold))
+        }
+        .glassButtonStyle()
+        .tint(on ? .accentColor : nil)
+        .controlSize(.large)
+        .keyboardShortcut("b", modifiers: [])
+        .help(on ? "Remove the background (B)" : "Set the screenshot on a background (B)")
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// Copy, Save… and Done.
