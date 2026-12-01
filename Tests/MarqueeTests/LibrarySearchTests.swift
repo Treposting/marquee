@@ -2,8 +2,8 @@ import XCTest
 @testable import Marquee
 
 final class LibrarySearchTests: XCTestCase {
-    private func item(_ text: String?) -> LibraryItem {
-        LibraryItem(id: UUID(), fileName: "a.png", isVideo: false, date: Date(), text: text)
+    private func item(_ text: String?) -> Marquee.LibraryItem {
+        Marquee.LibraryItem(id: UUID(), fileName: "a.png", isVideo: false, date: Date(), text: text)
     }
 
     func testMatchesIgnoringCaseAndAccents() {
@@ -27,7 +27,7 @@ final class LibrarySearchTests: XCTestCase {
 
     func testOldLibrariesStillLoad() throws {
         let json = #"[{"id":"5D2D5E3C-0A0B-4C3A-9F5E-1D2C3B4A5F60","fileName":"a.png","isVideo":false,"date":0}]"#
-        let items = try JSONDecoder().decode([LibraryItem].self, from: Data(json.utf8))
+        let items = try JSONDecoder().decode([Marquee.LibraryItem].self, from: Data(json.utf8))
         XCTAssertNil(items.first?.text)
     }
 }
