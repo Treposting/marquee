@@ -3,13 +3,16 @@ import CoreImage
 import SwiftUI
 
 enum AnnotationTool: String, CaseIterable, Identifiable {
-    case select, arrow, rectangle, ellipse, pen, highlight, text, counter, pixelate
+    case select, crop, arrow, rectangle, ellipse, pen, highlight, text, counter, spotlight, magnify, pixelate
 
     var id: String { rawValue }
 
     var symbol: String {
         switch self {
         case .select: return "cursorarrow"
+        case .crop: return "crop"
+        case .spotlight: return "flashlight.on.fill"
+        case .magnify: return "plus.magnifyingglass"
         case .arrow: return "arrow.up.right"
         case .rectangle: return "rectangle"
         case .ellipse: return "circle"
@@ -24,6 +27,9 @@ enum AnnotationTool: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .select: return "Select and move"
+        case .crop: return "Crop"
+        case .spotlight: return "Spotlight (dim the rest)"
+        case .magnify: return "Magnifier"
         case .arrow: return "Arrow"
         case .rectangle: return "Rectangle"
         case .ellipse: return "Ellipse"
@@ -76,6 +82,8 @@ struct Annotation: Identifiable, Equatable {
     var text: String = ""
     var number: Int = 0
     var redact: RedactStyle = .pixelate
+    /// Text drawn on a rounded box of its color.
+    var boxed = false
 
     var rect: CGRect {
         guard let a = points.first, let b = points.last else { return .zero }
@@ -83,7 +91,7 @@ struct Annotation: Identifiable, Equatable {
     }
 
     /// Shapes defined by a box, which can be resized from their corners.
-    var isBoxShaped: Bool { [.rectangle, .ellipse, .highlight, .pixelate].contains(tool) }
+    var isBoxShaped: Bool { [.rectangle, .ellipse, .highlight, .pixelate, .spotlight, .magnify].contains(tool) }
 
     /// The area it covers, for selecting and outlining it.
     var bounds: CGRect {
@@ -95,7 +103,8 @@ struct Annotation: Identifiable, Equatable {
         case .text:
             guard let p = points.first else { return .zero }
             let size = 10 + lineWidth * 3
-            return CGRect(x: p.x, y: p.y, width: max(size, CGFloat(text.count) * size * 0.6), height: size * 1.3)
+            let box = CGRect(x: p.x, y: p.y, width: max(size, CGFloat(text.count) * size * 0.6), height: size * 1.3)
+            return boxed ? box.insetBy(dx: -(6 + lineWidth * 0.6), dy: -(6 + lineWidth * 0.6) * 0.6) : box
         case .counter:
             guard let p = points.first else { return .zero }
             let r = 10 + lineWidth * 1.5
@@ -117,12 +126,30 @@ enum AnnotationRenderer {
     struct Hidden {
         let pixelated: Image
         let blurred: Image
+        /// The untouched image, for the magnifier.
+        let base: Image
     }
 
+    /// Spotlights first, as one dim layer with a hole for each, so the marks on top stay bright.
     static func draw(_ annotations: [Annotation], in ctx: GraphicsContext, imageSize: CGSize, hidden: Hidden) {
-        for a in annotations {
+        let spots = annotations.filter { $0.tool == .spotlight }
+        if !spots.isEmpty {
+            var dim = Path(CGRect(origin: .zero, size: imageSize))
+            for spot in spots {
+                dim.addRoundedRect(in: spot.rect, cornerSize: CGSize(width: 8, height: 8))
+            }
+            ctx.fill(dim, with: .color(.black.opacity(0.55)), style: FillStyle(eoFill: true))
+        }
+        for a in annotations where a.tool != .spotlight {
             draw(a, in: ctx, imageSize: imageSize, hidden: hidden)
         }
+    }
+
+    /// White or near-black text, whichever reads better on `color`.
+    static func contrastingText(on color: Color) -> Color {
+        guard let rgb = NSColor(color).usingColorSpace(.sRGB) else { return .white }
+        let luminance = 0.2126 * rgb.redComponent + 0.7152 * rgb.greenComponent + 0.0722 * rgb.blueComponent
+        return luminance > 0.6 ? Color(red: 0.1, green: 0.1, blue: 0.11) : .white
     }
 
     static func draw(_ a: Annotation, in ctx: GraphicsContext, imageSize: CGSize, hidden: Hidden) {
@@ -164,10 +191,34 @@ enum AnnotationRenderer {
 
         case .text:
             guard let p = a.points.first else { return }
-            let text = Text(a.text)
+            let text = ctx.resolve(Text(a.text)
                 .font(.system(size: 10 + a.lineWidth * 3, weight: .semibold))
-                .foregroundColor(a.color)
+                .foregroundColor(a.boxed ? contrastingText(on: a.color) : a.color))
+            if a.boxed {
+                let size = text.measure(in: CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+                let pad = 6 + a.lineWidth * 0.6
+                let box = CGRect(x: p.x - pad, y: p.y - pad * 0.6, width: size.width + pad * 2, height: size.height + pad * 1.2)
+                ctx.fill(Path(roundedRect: box, cornerRadius: pad, style: .continuous), with: shading)
+            }
             ctx.draw(text, at: p, anchor: .topLeading)
+
+        case .magnify:
+            // The spot under the circle, twice as large, with a white rim.
+            let r = a.rect
+            guard r.width > 1, r.height > 1 else { return }
+            let center = CGPoint(x: r.midX, y: r.midY)
+            var lens = ctx
+            lens.clip(to: Path(ellipseIn: r))
+            lens.translateBy(x: center.x, y: center.y)
+            lens.scaleBy(x: 2, y: 2)
+            lens.translateBy(x: -center.x, y: -center.y)
+            lens.draw(hidden.base, in: CGRect(origin: .zero, size: imageSize))
+            let rim = max(3, a.lineWidth * 0.8)
+            ctx.stroke(Path(ellipseIn: r.insetBy(dx: -rim / 2, dy: -rim / 2)), with: .color(.black.opacity(0.25)), lineWidth: rim + 2)
+            ctx.stroke(Path(ellipseIn: r), with: .color(.white), lineWidth: rim)
+
+        case .spotlight, .crop:
+            break
 
         case .counter:
             guard let p = a.points.first else { return }

@@ -12,6 +12,10 @@ final class AnnotationDocument: ObservableObject {
     @Published var tool: AnnotationTool = .arrow {
         didSet { if tool != .select && tool != .pixelate { selectedID = nil } }
     }
+    /// The part of the image to keep, in image points; nil keeps all of it.
+    @Published var crop: CGRect?
+    /// New text goes on a rounded box of its color.
+    @Published var textBoxed = false
     @Published var color: Color = .red
     @Published var lineWidth: CGFloat = 5
     @Published var redactStyle: RedactStyle = .pixelate {
@@ -28,8 +32,13 @@ final class AnnotationDocument: ObservableObject {
     }
     /// The desktop picture, loaded the first time the wallpaper fill is chosen.
     private(set) var wallpaper: NSImage?
-    @Published private var undoStack: [[Annotation]] = []
-    @Published private var redoStack: [[Annotation]] = []
+    /// What undo restores: the marks and the crop.
+    private struct Snapshot {
+        var annotations: [Annotation]
+        var crop: CGRect?
+    }
+    @Published private var undoStack: [Snapshot] = []
+    @Published private var redoStack: [Snapshot] = []
 
     /// What the current drag is doing.
     private enum Interaction {
@@ -48,6 +57,13 @@ final class AnnotationDocument: ObservableObject {
     }
 
     var size: CGSize { baseImage.size }
+
+    /// What's exported: the crop, or the whole image.
+    var outputRect: CGRect { crop ?? CGRect(origin: .zero, size: size) }
+
+    /// What the editor shows: the whole image while cropping (so the crop can change), else
+    /// the cropped part.
+    var displayRect: CGRect { tool == .crop ? CGRect(origin: .zero, size: size) : outputRect }
     var canUndo: Bool { !undoStack.isEmpty }
     var canRedo: Bool { !redoStack.isEmpty }
     var selected: Annotation? { annotations.first { $0.id == selectedID } }
@@ -58,12 +74,22 @@ final class AnnotationDocument: ObservableObject {
     }
 
     var hidden: AnnotationRenderer.Hidden {
-        AnnotationRenderer.Hidden(pixelated: Image(nsImage: pixelated), blurred: Image(nsImage: blurred))
+        AnnotationRenderer.Hidden(pixelated: Image(nsImage: pixelated), blurred: Image(nsImage: blurred),
+                                  base: Image(nsImage: baseImage))
     }
 
     // MARK: - Gestures (image coordinates)
 
     func dragChanged(from start: CGPoint, to location: CGPoint) {
+        if tool == .crop {
+            if interaction == nil {
+                snapshot()
+                interaction = .draw
+            }
+            crop = Self.clamped(CGRect(x: min(start.x, location.x), y: min(start.y, location.y),
+                                       width: abs(location.x - start.x), height: abs(location.y - start.y)), to: size)
+            return
+        }
         if interaction == nil { interaction = beginInteraction(at: start) }
         switch interaction {
         case .move(let id, let original, let from)?:
@@ -83,6 +109,14 @@ final class AnnotationDocument: ObservableObject {
 
     func dragEnded(at location: CGPoint) {
         defer { interaction = nil }
+        if tool == .crop {
+            // A click, or a sliver, isn't a crop: put back what was there.
+            if let crop, crop.width < 8 || crop.height < 8 {
+                undo()
+                redoStack.removeAll()
+            }
+            return
+        }
         switch interaction {
         case .move?, .resize?, .idle?:
             return
@@ -100,7 +134,7 @@ final class AnnotationDocument: ObservableObject {
             runAfter(0) { [weak self] in
                 guard let self, let text = Self.promptForText() else { return }
                 self.append(Annotation(tool: .text, color: self.color, lineWidth: self.lineWidth,
-                                       points: [location], text: text))
+                                       points: [location], text: text, boxed: self.textBoxed))
             }
         default:
             if let shape = current, shape.rect.width > 2 || shape.rect.height > 2 || shape.tool == .pen {
@@ -143,8 +177,14 @@ final class AnnotationDocument: ObservableObject {
 
     private func draw(from start: CGPoint, to location: CGPoint) {
         switch tool {
-        case .text, .counter, .select:
+        case .text, .counter, .select, .crop:
             return
+        case .magnify:
+            // Always a circle: the longer side of the drag sets its size.
+            let side = max(abs(location.x - start.x), abs(location.y - start.y))
+            let end = CGPoint(x: start.x + (location.x < start.x ? -side : side),
+                              y: start.y + (location.y < start.y ? -side : side))
+            current = Annotation(tool: tool, color: color, lineWidth: lineWidth, points: [start, end])
         case .pen:
             if current == nil {
                 current = Annotation(tool: tool, color: color, lineWidth: lineWidth, points: [start])
@@ -184,22 +224,38 @@ final class AnnotationDocument: ObservableObject {
     // MARK: - Undo (whole snapshots, so moves and deletes undo too)
 
     private func snapshot() {
-        undoStack.append(annotations)
+        undoStack.append(Snapshot(annotations: annotations, crop: crop))
         redoStack.removeAll()
     }
 
     func undo() {
         guard let previous = undoStack.popLast() else { return }
-        redoStack.append(annotations)
-        annotations = previous
+        redoStack.append(Snapshot(annotations: annotations, crop: crop))
+        annotations = previous.annotations
+        crop = previous.crop
         selectedID = nil
     }
 
     func redo() {
         guard let next = redoStack.popLast() else { return }
-        undoStack.append(annotations)
-        annotations = next
+        undoStack.append(Snapshot(annotations: annotations, crop: crop))
+        annotations = next.annotations
+        crop = next.crop
         selectedID = nil
+    }
+
+    /// Takes the crop off (undoable).
+    func resetCrop() {
+        guard crop != nil else { return }
+        snapshot()
+        crop = nil
+    }
+
+    /// A crop rectangle kept inside the image and on whole points.
+    static func clamped(_ rect: CGRect, to size: CGSize) -> CGRect {
+        let r = rect.intersection(CGRect(origin: .zero, size: size))
+        guard !r.isNull else { return .zero }
+        return CGRect(x: r.minX.rounded(), y: r.minY.rounded(), width: r.width.rounded(), height: r.height.rounded())
     }
 
     // MARK: - Export
@@ -209,11 +265,13 @@ final class AnnotationDocument: ObservableObject {
         let base = baseImage
         let hidden = self.hidden
         let annotations = self.annotations
+        let output = outputRect
         let view = Canvas { ctx, _ in
+            ctx.translateBy(x: -output.minX, y: -output.minY)
             ctx.draw(Image(nsImage: base), in: CGRect(origin: .zero, size: size))
             AnnotationRenderer.draw(annotations, in: ctx, imageSize: size, hidden: hidden)
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: output.width, height: output.height)
 
         let renderer = ImageRenderer(content: view)
         renderer.scale = base.pixelScale
@@ -223,7 +281,7 @@ final class AnnotationDocument: ObservableObject {
 
     /// The annotated image on its backdrop, at the same pixel density.
     private func framed(_ image: NSImage) -> NSImage {
-        let view = BackdropFrame(style: backdrop, imageSize: size, scale: 1, wallpaper: wallpaper) {
+        let view = BackdropFrame(style: backdrop, imageSize: outputRect.size, scale: 1, wallpaper: wallpaper) {
             Image(nsImage: image).resizable()
         }
         let renderer = ImageRenderer(content: view)

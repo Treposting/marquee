@@ -162,7 +162,7 @@ struct AnnotationEditorView: View {
     private static let widths: [CGFloat] = [3, 6, 11]
 
     /// Wide enough for the full toolbar plus room for the window buttons.
-    static let minWidth: CGFloat = 1010
+    static let minWidth: CGFloat = 1130
 
     /// The Background inspector's width, beside the canvas.
     static let inspectorWidth: CGFloat = 248
@@ -177,7 +177,8 @@ struct AnnotationEditorView: View {
         // control fits however small the image is.
         ZStack {
             GeometryReader { geo in
-                let size = document.size
+                // The cropped part (or, while cropping, the whole image).
+                let size = document.displayRect.size
                 let backdrop = document.backdrop
                 // With a background on, the whole framed picture has to fit, beside the inspector.
                 let shown = backdrop.enabled ? backdrop.layout(for: size).canvas : size
@@ -272,6 +273,16 @@ struct AnnotationEditorView: View {
                 redactStyles
             case .select:
                 selectOptions
+            case .crop:
+                cropOptions
+            case .spotlight:
+                hint("Drag over what to keep in focus; the rest is dimmed")
+            case .magnify:
+                hint("Drag a circle to zoom in on that spot")
+            case .text:
+                colorsAndSizes
+                divider
+                textOptions
             default:
                 colorsAndSizes
             }
@@ -356,6 +367,36 @@ struct AnnotationEditorView: View {
         .fixedSize()
     }
 
+    private func hint(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .fixedSize()
+    }
+
+    /// Crop: drag the area to keep; Reset shows the whole image again.
+    private var cropOptions: some View {
+        HStack(spacing: 8) {
+            hint(document.crop.map { "\(Int($0.width)) × \(Int($0.height)) kept · drag again to change" }
+                 ?? "Drag over the area to keep")
+            Button("Reset") { document.resetCrop() }
+                .controlSize(.small)
+                .disabled(document.crop == nil)
+                .help("Keep the whole image again")
+        }
+    }
+
+    /// Plain text, or text on a rounded box of its color.
+    private var textOptions: some View {
+        Toggle(isOn: $document.textBoxed) {
+            Label("Box", systemImage: "character.textbox")
+                .font(.system(size: 12, weight: .semibold))
+        }
+        .toggleStyle(.button)
+        .controlSize(.small)
+        .help("Put new text on a box of its color, so it reads on any background")
+    }
+
     private var selectOptions: some View {
         HStack(spacing: 8) {
             Text(document.selectedID == nil ? "Click a shape to move it" : "Drag to move, corners to resize")
@@ -414,14 +455,24 @@ struct AnnotationEditorView: View {
 
     private func canvas(scale: CGFloat) -> some View {
         let size = document.size
+        let shown = document.displayRect
         let base = Image(nsImage: document.baseImage)
         let hidden = document.hidden
         let annotations = document.visibleAnnotations
         let selected = document.selected
+        let cropping = document.tool == .crop ? document.crop : nil
         return Canvas { ctx, _ in
             ctx.scaleBy(x: scale, y: scale)
+            ctx.translateBy(x: -shown.minX, y: -shown.minY)
             ctx.draw(base, in: CGRect(origin: .zero, size: size))
             AnnotationRenderer.draw(annotations, in: ctx, imageSize: size, hidden: hidden)
+            // While cropping: dim what's cut off and outline what's kept. Editor only.
+            if let cropping {
+                var outside = Path(CGRect(origin: .zero, size: size))
+                outside.addRect(cropping)
+                ctx.fill(outside, with: .color(.black.opacity(0.5)), style: FillStyle(eoFill: true))
+                ctx.stroke(Path(cropping), with: .color(.white), style: StrokeStyle(lineWidth: 1.5 / scale, dash: [6 / scale, 4 / scale]))
+            }
             // The selected shape's outline and corner handles. Editor only, never exported.
             if let selected {
                 let box = selected.bounds.insetBy(dx: -4 / scale, dy: -4 / scale)
@@ -443,11 +494,11 @@ struct AnnotationEditorView: View {
         .gesture(
             DragGesture(minimumDistance: 0)
                 .onChanged { value in
-                    document.dragChanged(from: value.startLocation.scaled(1 / scale),
-                                         to: value.location.scaled(1 / scale))
+                    document.dragChanged(from: value.startLocation.scaled(1 / scale).offset(by: shown.origin),
+                                         to: value.location.scaled(1 / scale).offset(by: shown.origin))
                 }
                 .onEnded { value in
-                    document.dragEnded(at: value.location.scaled(1 / scale))
+                    document.dragEnded(at: value.location.scaled(1 / scale).offset(by: shown.origin))
                 }
         )
     }
@@ -455,6 +506,7 @@ struct AnnotationEditorView: View {
 
 private extension CGPoint {
     func scaled(_ s: CGFloat) -> CGPoint { CGPoint(x: x * s, y: y * s) }
+    func offset(by o: CGPoint) -> CGPoint { CGPoint(x: x + o.x, y: y + o.y) }
 }
 
 extension AnnotationTool {
@@ -462,6 +514,9 @@ extension AnnotationTool {
     var key: Character {
         switch self {
         case .select: return "v"
+        case .crop: return "c"
+        case .spotlight: return "s"
+        case .magnify: return "m"
         case .arrow: return "a"
         case .rectangle: return "r"
         case .ellipse: return "o"

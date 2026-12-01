@@ -6,6 +6,9 @@ All notable changes to Marquee. Versions follow [semantic versioning](https://se
 
 ### Added
 - **Backgrounds for screenshots.** In the annotation editor, click **Background** (or press B) to set your screenshot on a background, ready for posts, docs and slides. Pick one of eight gradients, white, gray, black or your desktop wallpaper, and adjust the padding, rounded corners and shadow, and the shape: Auto, 1:1, 4:3 or 16:9. You see the result while you draw, and Copy, Save and Done use it. Your last style is remembered for next time.
+- **Crop** (C) in the annotation editor: drag over the part to keep. Copy, Save and backgrounds use the cropped picture, and Reset or Undo brings the rest back.
+- **Spotlight** (S): drag over what matters and everything else is dimmed. **Magnifier** (M): drag a circle to show that spot twice as large.
+- **Text on a box**: turn on **Box** with the Text tool to put new text on a rounded box of its color, so it reads on any background.
 
 ## 0.5.22 — 2026-12-01
 
