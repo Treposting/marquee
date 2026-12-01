@@ -26,13 +26,13 @@ enum LibrarySearch {
     static func snippet(in text: String, for query: String, length: Int = 60) -> String? {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty,
-              let line = text.split(whereSeparator: \.isNewline).first(where: { $0.localizedStandardContains(query) })
+              let found = text.split(whereSeparator: \.isNewline).first(where: { $0.localizedStandardContains(query) })
         else { return nil }
-        let line = String(line).trimmingCharacters(in: .whitespaces)
-        guard line.count > length, let found = line.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) else {
-            return line
-        }
-        let start = line.distance(from: line.startIndex, to: found.lowerBound)
+        let line = String(found).trimmingCharacters(in: .whitespaces)
+        guard line.count > length,
+              let range = line.range(of: query, options: [String.CompareOptions.caseInsensitive, .diacriticInsensitive])
+        else { return line }
+        let start = line.distance(from: line.startIndex, to: range.lowerBound)
         let from = max(0, min(start - length / 3, line.count - length))
         let slice = String(line.dropFirst(from).prefix(length))
         return (from > 0 ? "…" : "") + slice + (from + length < line.count ? "…" : "")
