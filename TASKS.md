@@ -1,6 +1,6 @@
 # Tasks
 
-Status as of v0.5.22 (2026-12-01). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
+Status as of v0.5.23 (2026-12-01). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Done
 
@@ -8,11 +8,11 @@ Status as of v0.5.22 (2026-12-01). Project context and conventions are in [CLAUD
 - [x] Area, window, full screen, timed (5 s) and OCR capture through `/usr/sbin/screencapture`; Copy Text also reads QR codes and barcodes; links and email addresses get an Open Link prompt
 - [x] Scrolling capture (macOS 14+): select, scroll or Auto-scroll, stitched by row fingerprints; fixed headers/footers once
 - [x] Quick Access overlay: thumbnail sized to the capture; hover shows close/pin/save/annotate (GIF/edit for recordings) in the corners and Copy in the middle; drag out
-- [x] Annotation editor: arrows, shapes, pen, highlight, text, numbered steps, pixelate; also for image files (Open With, Annotate with Marquee service, Dock drop, Annotate Image… ⇧⌘O), saving an edited copy
+- [x] Annotation editor: arrows, shapes, pen, highlight, text (plain or on a box), numbered steps, pixelate, crop, spotlight, magnifier; backgrounds (gradients, colors, wallpaper; padding, corners, shadow, shape); also for image files (Open With, Annotate with Marquee service, Dock drop, Annotate Image… ⇧⌘O), saving an edited copy
 - [x] Pin screenshots above all windows
 - [x] All-in-One (⌥⇧⌘A): toolbar first; editable selection (redraw, move, resize, nudge, ⌫ for whole screen); Screenshot and Record repeat the last target, with an inline Area / Full Screen / Window / Scrolling picker; Copy (⌘C/⌃C), Copy Text, Pin, Color, Settings; keys ↩ F W S R ⇧F ⇧W T P C ,
 - [x] WindowPicker: hover-highlight a window and click to record it
-- [x] Capture library (last 300 captures) in the Marquee window
+- [x] Capture library (last 300 captures) in the Marquee window, searchable by the text and QR codes in screenshots (Vision, read in the background)
 
 **Record**
 - [x] Area / full screen / window to MP4 (H.264, 30/60 fps), optional cursor
@@ -53,6 +53,7 @@ Status as of v0.5.22 (2026-12-01). Project context and conventions are in [CLAUD
 
 Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, and a line here.
 
+- **0.5.23:** screenshot backgrounds; crop, spotlight, magnifier, boxed text; Library search by text
 - **0.5.22:** annotate image files from Finder, the Dock and the menus
 - **0.5.21:** Copy Text reads QR codes and barcodes; HIG design pass (glass only on floating controls, content surfaces, color budget, 20 pt targets, Reduce Motion, Increase Contrast, VoiceOver labels)
 - **0.5.20:** Copy Text offers to open links and email addresses it finds (glass prompt: Return opens, Esc closes)
@@ -76,6 +77,8 @@ Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, 
 
 Built and passing CI, but not yet tried by hand:
 
+- [ ] Backgrounds: every fill (wallpaper too), sliders, shapes, export size, light and dark mode; crop then background; Spotlight, Magnifier, boxed text; undo of crop
+- [ ] Library text search: new captures searchable within seconds, older ones caught up in the background, matching line shown, "still reading" note
 - [ ] Annotating image files: Open With, the Quick Action/Service, a Dock drop, Annotate Image… (⇧⌘O); Save suggests "(edited).png" beside the original; closing with unsaved marks asks
 - [ ] Copy Text on a QR code (a link, an email, Wi-Fi text) and on text with a QR code beside it
 - [ ] The window's new content surfaces in light and dark mode, with Increase Contrast, and on macOS 13–15

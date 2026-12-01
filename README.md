@@ -37,6 +37,11 @@ A free, open-source menu-bar app for macOS that takes screenshots and screen rec
 
 ## What's new
 
+**0.5.23**
+- **Backgrounds**: set a screenshot on a gradient, a color or your wallpaper, with padding, rounded corners, a shadow and a 1:1, 4:3 or 16:9 shape (B in the editor).
+- **New annotation tools**: Crop (C), Spotlight (S), Magnifier (M), and text on a colored box.
+- **Search captures by their text**: the Library finds screenshots by the words and QR codes in them, read on your Mac.
+
 **0.5.22**
 - **Annotate any image**: open a picture from Finder (Open With → Marquee, or Quick Actions → Annotate with Marquee), drop it on the Dock icon, or use Annotate Image… (⇧⌘O). Save makes an edited copy, so the original stays as it was.
 
