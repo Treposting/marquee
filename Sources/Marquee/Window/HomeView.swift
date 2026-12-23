@@ -194,6 +194,31 @@ private struct AllInOneCard: View {
     let version: Int
     private let shape = Page.card
 
+    private func startRow(note: Bool) -> some View {
+        HStack(spacing: 12) {
+            Button {
+                AppModel.shared.perform(.allInOne)
+            } label: {
+                Label("Start All-in-One", systemImage: "viewfinder")
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 4)
+            }
+            .glassButtonStyle(prominent: true)
+            .controlSize(.large)
+            if let combo = ShortcutStore.combo(for: .allInOne) {
+                KeyCaps(combo: combo)
+                if note {
+                    Text("from anywhere")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+        }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
@@ -213,21 +238,10 @@ private struct AllInOneCard: View {
                 }
             }
             Spacer(minLength: 0)
-            HStack(spacing: 12) {
-                Button {
-                    AppModel.shared.perform(.allInOne)
-                } label: {
-                    Label("Start All-in-One", systemImage: "viewfinder")
-                        .padding(.horizontal, 4)
-                }
-                .glassButtonStyle(prominent: true)
-                .controlSize(.large)
-                if let combo = ShortcutStore.combo(for: .allInOne) {
-                    KeyCaps(combo: combo)
-                    Text("from anywhere")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                }
+            // In a narrow window "from anywhere" goes first, so nothing wraps.
+            ViewThatFits(in: .horizontal) {
+                startRow(note: true)
+                startRow(note: false)
             }
             .id(version)
         }

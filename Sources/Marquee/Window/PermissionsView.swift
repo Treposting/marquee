@@ -226,8 +226,8 @@ private struct PermissionRow: View {
                 .background(Color.primary.opacity(0.06), in: Page.tile)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 8) {
-                    Text(title).font(.system(size: 13, weight: .semibold))
-                    StatusPill(state: state)
+                    Text(title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                    StatusPill(state: state).fixedSize()
                 }
                 Text(detail)
                     .font(.system(size: 12))

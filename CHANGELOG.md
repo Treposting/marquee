@@ -9,6 +9,7 @@ All notable changes to Marquee. Versions follow [semantic versioning](https://se
 ### Fixed
 - **Page titles in a narrow window.** When the Marquee window is narrow, the Library and Colors search and filters move onto their own row under the title, instead of squeezing the title into one letter per line.
 - **Settings tabs in a narrow window.** The tab names no longer break over two lines ("Shortcut / s"); when they don't fit, the tabs show just their icons, with the name on hover.
+- **Other pages in a narrow window.** Long page descriptions (Permissions, QuitX) wrap under the title instead of being cut off; Home's **Start All-in-One** row drops "from anywhere" rather than wrapping; button labels, Permissions badges and Library dates stay on one line.
 
 ## 0.5.25 — 2026-12-23
 

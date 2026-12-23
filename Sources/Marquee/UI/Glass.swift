@@ -54,20 +54,20 @@ extension View {
         modifier(ContentSurface(shape: shape, tint: tint, highlight: highlight, solid: solid))
     }
 
-    /// Glass buttons on macOS 26+, bordered buttons before that.
+    /// Glass buttons on macOS 26+, bordered buttons before that. Labels keep to one line.
     @ViewBuilder
     func glassButtonStyle(prominent: Bool = false) -> some View {
         if #available(macOS 26.0, *) {
             if prominent {
-                self.buttonStyle(.glassProminent)
+                self.lineLimit(1).buttonStyle(.glassProminent)
             } else {
-                self.buttonStyle(.glass)
+                self.lineLimit(1).buttonStyle(.glass)
             }
         } else {
             if prominent {
-                self.buttonStyle(.borderedProminent)
+                self.lineLimit(1).buttonStyle(.borderedProminent)
             } else {
-                self.buttonStyle(.bordered)
+                self.lineLimit(1).buttonStyle(.bordered)
             }
         }
     }

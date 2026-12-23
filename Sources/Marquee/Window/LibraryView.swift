@@ -121,7 +121,8 @@ private struct LibraryTile: View {
                 Text(item.date.formatted(date: .abbreviated, time: .shortened))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
-                Spacer()
+                    .lineLimit(1)
+                Spacer(minLength: 4)
                 if hovering {
                     Button { CaptureLibrary.shared.copy(item) } label: { Image(systemName: "doc.on.doc") }
                         .buttonStyle(.borderless)

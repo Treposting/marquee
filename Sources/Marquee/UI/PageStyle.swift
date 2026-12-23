@@ -30,12 +30,12 @@ struct PageHeader<Controls: View>: View {
         // instead of squeezing it.
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .center, spacing: 16) {
-                heading
+                heading(wraps: false)
                 Spacer(minLength: 12)
                 controlGroup
             }
             VStack(alignment: .leading, spacing: 12) {
-                heading
+                heading(wraps: true)
                 controlGroup
             }
         }
@@ -44,7 +44,8 @@ struct PageHeader<Controls: View>: View {
         .padding(.bottom, 14)
     }
 
-    private var heading: some View {
+    /// The title never wraps; the line under it does only once the controls have moved below.
+    private func heading(wraps: Bool) -> some View {
         HStack(alignment: .center, spacing: 16) {
             if let icon {
                 Image(nsImage: icon)
@@ -62,8 +63,8 @@ struct PageHeader<Controls: View>: View {
                     Text(subtitle)
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                        .fixedSize(horizontal: true, vertical: false)
+                        .lineLimit(wraps ? 3 : 1)
+                        .fixedSize(horizontal: !wraps, vertical: wraps)
                 }
             }
         }

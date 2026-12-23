@@ -53,7 +53,7 @@ Status as of v0.5.26 (2026-12-23). Project context and conventions are in [CLAUD
 
 Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, and a line here.
 
-- **0.5.26:** fix: page headers move their controls under the title in a narrow window; Settings tab titles don't wrap (icons only when they don't fit)
+- **0.5.26:** fix: page headers move their controls under the title in a narrow window; Settings tab titles don't wrap (icons only when they don't fit); Home All-in-One row, glass button labels, permission badges and Library dates keep to one line
 - **0.5.25:** holiday sound (built-in music box, file or link; pauses while recording); Christmas icon via scripts/icon-edition; coral/gold accents; update window shows formatted notes before installing
 - **0.5.24:** fix: the recording time cleared from the menu bar when a recording stops
 - **0.5.23:** screenshot backgrounds; crop, spotlight, magnifier, boxed text; Library search by text
@@ -80,7 +80,7 @@ Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, 
 
 Built and passing CI, but not yet tried by hand:
 
-- Narrow Marquee window: Library, Colors and Clipboard headers put their controls on a second row; Settings tabs switch to icons without wrapping (0.5.26).
+- Narrow Marquee window: Library, Colors and Clipboard headers put their controls on a second row; Settings tabs switch to icons without wrapping; Permissions/QuitX subtitles wrap under the title; Home's All-in-One card at the minimum window width (0.5.26).
 
 - [ ] Holiday sound: built-in loop plays and loops cleanly, volume slider, own file, a radio stream link, YouTube link refused, pauses during a recording and resumes, menu bar toggle in sync with Settings
 - [ ] Christmas icon in the Dock, Finder and Launchpad on macOS 26 and on 13–15
