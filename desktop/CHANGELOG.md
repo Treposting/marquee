@@ -2,6 +2,10 @@
 
 Early previews of the Windows app. The Release Windows workflow copies a version's section into its pre-release notes.
 
+## 0.5.1
+
+- **Fits a narrow window.** When the Marquee window is narrow, page buttons (Clipboard's **Pause history** and **Clear history**, Colors' **Pick a color**) move under the title instead of running off the edge or breaking over lines, and Home's All-in-One card puts **Start All-in-One** under its description instead of squeezing it. Button labels never wrap, and color values stay on one line.
+
 ## 0.5.0
 
 - **Screen recording.** **Record Screen** records the display under the pointer; **Record Area** lets you drag an area or click a window, then records it. Both are on Home and in the tray menu, and you can give them shortcuts in Settings → Shortcuts.

@@ -111,7 +111,9 @@ main {
 }
 .page { max-width: 1040px; padding: 0 var(--gutter) var(--gutter); animation: page-in 200ms ease-out; }
 @keyframes page-in { from { opacity: 0; transform: translateY(4px); } }
-.page-header { display: flex; align-items: center; justify-content: space-between; padding: 26px 0 18px; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 26px 0 18px; }
+/* In a narrow window the actions move under the title instead of squeezing it or running off the edge. */
+.page-header > div:first-child { flex: 1 1 320px; min-width: 0; }
 h1 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-size: 28px; font-weight: 600; margin: 0; }
 .page-header p { margin: 4px 0 0; color: var(--text-2); }
 h2 { font-size: 16px; font-weight: 600; margin: 0; }
@@ -119,14 +121,16 @@ h2 { font-size: 16px; font-weight: 600; margin: 0; }
 
 /* Home */
 .hero {
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
   padding: 20px;
   background: linear-gradient(135deg, color-mix(in srgb, var(--yellow) 26%, var(--glass)), var(--glass));
 }
-.hero-icon { width: 48px; height: 48px; border-radius: 12px; background: var(--yellow); color: var(--ink); display: grid; place-items: center; }
+.hero-icon { flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--yellow); color: var(--ink); display: grid; place-items: center; }
 .hero-icon svg { width: 26px; height: 26px; stroke-width: 1.8; }
+.hero-text { flex: 1 1 260px; min-width: 0; }
 .hero-text p { margin: 4px 0 0; color: var(--text-2); }
-.hero-actions { display: flex; align-items: center; gap: 12px; }
+/* Moves to its own row, under the text, when the window is narrow. */
+.hero-actions { flex: none; display: flex; align-items: center; gap: 12px; }
 
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
 .tile {
@@ -164,7 +168,7 @@ kbd {
 
 /* Buttons */
 .button {
-  height: 34px; padding: 0 16px; border-radius: 8px;
+  height: 34px; padding: 0 16px; border-radius: 8px; white-space: nowrap;
   border: 1px solid var(--glass-edge); background: var(--glass-hover);
   font-weight: 600;
   transition: filter 150ms ease-out, transform 100ms ease-out;
@@ -178,7 +182,7 @@ kbd {
 
 /* Empty states */
 /* Clipboard */
-.header-actions { display: flex; gap: 8px; }
+.header-actions { flex: none; display: flex; gap: 8px; }
 .clip-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
 .clip-toolbar input[type="text"] { flex: 0 1 280px; }
 .clip-filters { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -202,7 +206,7 @@ kbd {
 /* Colors */
 .color-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
 .color-toolbar-label { color: var(--text-2); }
-.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding-bottom: 28px; }
+.color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 12px; padding-bottom: 28px; }
 .color {
   position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: left;
   border: 0; border-radius: var(--radius-sm); background: var(--glass); box-shadow: 0 0 0 1px var(--glass-edge);
@@ -212,7 +216,7 @@ kbd {
 .color .swatch { height: 76px; background: var(--c); box-shadow: inset 0 -1px 0 var(--glass-edge); }
 .color .values { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
 .color .hex { font: 600 13.5px "Cascadia Mono", Consolas, monospace; }
-.color .sub { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.color .sub { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .color .remove {
   position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center;
   background: rgba(20, 20, 22, .7); color: #fff; opacity: 0; transition: opacity 120ms ease-out;
@@ -280,6 +284,7 @@ kbd {
 .text-button {
   flex: none; height: 32px; padding: 0 14px; border-radius: 6px;
   border: 1px solid var(--glass-edge); background: var(--glass-hover); color: var(--text);
+  white-space: nowrap;
 }
 .text-button:hover { border-color: var(--text-2); }
 .row-note { margin: 0; padding: 12px 16px 4px; color: var(--text-2); font-size: 13px; }
