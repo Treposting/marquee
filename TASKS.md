@@ -1,6 +1,6 @@
 # Tasks
 
-Status as of v0.5.24 (2026-12-23). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
+Status as of v0.5.25 (2026-12-23). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Done
 
@@ -53,6 +53,7 @@ Status as of v0.5.24 (2026-12-23). Project context and conventions are in [CLAUD
 
 Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, and a line here.
 
+- **0.5.25:** holiday sound (built-in music box, file or link; pauses while recording); Christmas icon via scripts/icon-edition; coral/gold accents; update window shows formatted notes before installing
 - **0.5.24:** fix: the recording time cleared from the menu bar when a recording stops
 - **0.5.23:** screenshot backgrounds; crop, spotlight, magnifier, boxed text; Library search by text
 - **0.5.22:** annotate image files from Finder, the Dock and the menus
@@ -78,6 +79,9 @@ Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, 
 
 Built and passing CI, but not yet tried by hand:
 
+- [ ] Holiday sound: built-in loop plays and loops cleanly, volume slider, own file, a radio stream link, YouTube link refused, pauses during a recording and resumes, menu bar toggle in sync with Settings
+- [ ] Christmas icon in the Dock, Finder and Launchpad on macOS 26 and on 13–15
+- [ ] Update window: formatted notes before install, during download and before restart; notification names the first change
 - [ ] Backgrounds: every fill (wallpaper too), sliders, shapes, export size, light and dark mode; crop then background; Spotlight, Magnifier, boxed text; undo of crop
 - [ ] Library text search: new captures searchable within seconds, older ones caught up in the background, matching line shown, "still reading" note
 - [ ] Annotating image files: Open With, the Quick Action/Service, a Dock drop, Annotate Image… (⇧⌘O); Save suggests "(edited).png" beside the original; closing with unsaved marks asks

@@ -4,6 +4,8 @@ All notable changes to Marquee. Versions follow [semantic versioning](https://se
 
 ## Unreleased
 
+## 0.5.25 — 2026-12-23
+
 ### Added
 - **Holiday sound.** Turn on a quiet music-box "Silent Night" that loops in the background while you work, or play your own audio file or a link to an audio file or internet radio stream. It's off unless you turn it on, has its own volume, and pauses while you record so it doesn't end up in your videos. Turn it on in Settings → Capture → Holiday sound, or with **Holiday Sound** in the menu bar menu. YouTube and music-service links can't be played; use a direct audio link instead.
 
