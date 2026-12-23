@@ -118,7 +118,7 @@ mod imp {
             let mut first = shared.first_frame.lock().unwrap();
             if first.is_none() {
                 let mut rgba = pixels.to_vec();
-                for px in rgba.chunks_exact_mut(4) {
+                for px in rgba.as_chunks_mut::<4>().0 {
                     px.swap(0, 2);
                 }
                 *first = RgbaImage::from_raw(w, h, rgba);
