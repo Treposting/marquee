@@ -16,6 +16,7 @@ const CHROME: f64 = 72.0;
 
 /// Opens an editor window for a Library item, sized to show it whole when it fits.
 pub fn open(app: &AppHandle, id: &str) -> Result<(), String> {
+    library::screenshot_only(app, id)?;
     let (width, height) = {
         let state = app.state::<LibraryState>();
         let library = state.0.lock().unwrap();

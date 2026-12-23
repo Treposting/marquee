@@ -17,6 +17,8 @@ mod pin;
 mod platform;
 mod previews;
 mod quick_access;
+mod record;
+mod recorder;
 mod shortcuts;
 mod sound;
 mod tray;
@@ -239,6 +241,7 @@ fn main() {
             link_prompt::link_prompt_layout,
             link_prompt::link_prompt_open,
             link_prompt::link_prompt_close,
+            record::record_control,
             updater::update_status,
             updater::update_check,
             updater::update_install,
@@ -261,6 +264,7 @@ fn main() {
             app.manage(capture::Session::default());
             app.manage(quick_access::QuickAccess::default());
             app.manage(pin::Pins::default());
+            app.manage(record::Recording::default());
             app.manage(link_prompt::LinkPromptState::default());
             app.on_menu_event(|app, event| pin::menu_event(app, &event));
             library::init(app.handle())?;

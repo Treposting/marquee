@@ -17,6 +17,8 @@ pub fn is_available(action: Action) -> bool {
             | Action::CaptureFullscreen
             | Action::CaptureTimed
             | Action::CaptureText
+            | Action::RecordArea
+            | Action::RecordScreen
             | Action::Measure
             | Action::PickColor
             | Action::ClipboardHistory
@@ -24,7 +26,13 @@ pub fn is_available(action: Action) -> bool {
 }
 
 pub fn perform(app: &AppHandle, action: Action) {
+    // A record shortcut while recording stops it.
+    if matches!(action, Action::RecordArea | Action::RecordScreen) && crate::record::is_recording(app) {
+        return crate::record::stop(app);
+    }
     match action {
+        Action::RecordArea => capture::run(app, Target::RecordArea),
+        Action::RecordScreen => capture::run(app, Target::RecordScreen),
         Action::AllInOne => capture::run(app, Target::AllInOne),
         Action::CaptureArea => capture::run(app, Target::Area),
         Action::CaptureFullscreen => capture::run(app, Target::FullScreen),

@@ -2,6 +2,15 @@
 
 Early previews of the Windows app. The Release Windows workflow copies a version's section into its pre-release notes.
 
+## 0.5.0
+
+- **Screen recording.** **Record Screen** records the display under the pointer; **Record Area** lets you drag an area or click a window, then records it. Both are on Home and in the tray menu, and you can give them shortcuts in Settings → Shortcuts.
+  - A 3-second countdown comes first (Settings → Recording can change it or turn it off).
+  - A small toolbar shows the time, with **Pause**, **Discard** (click twice) and **Stop**. Pressing the record shortcut again or choosing **Stop Recording** in the tray menu also stops. The toolbar and the frame around an area are never in the video.
+  - Records the sound playing on your PC, and the microphone if you turn it on, in one MP4 (H.264 video, AAC audio) at 30 or 60 frames per second.
+  - The recording goes into the Library and shows in Quick Access like a screenshot: **Copy** puts the video file on the clipboard to paste into a chat or folder, **Save** puts it in your save folder.
+  - The holiday sound pauses while you record.
+
 ## 0.4.8
 
 - **Holiday sound.** Turn on a quiet music-box "Silent Night" that loops in the background while you work, or play your own audio file or a link to an audio file or internet radio stream. It's off unless you turn it on, and has its own volume. Turn it on in Settings → Holiday sound, or with **Holiday sound** in the tray menu. YouTube and music-service links can't be played; use a direct audio link instead.

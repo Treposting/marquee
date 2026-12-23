@@ -30,7 +30,7 @@
       <header class="page-header">
         <div>
           <h1 id="home-title">Marquee</h1>
-          <p>Screenshots and everything you copy, one shortcut away.</p>
+          <p>Screenshots, recordings and everything you copy, one shortcut away.</p>
         </div>
       </header>
       <div class="notice glass" id="coming-soon" role="status" hidden>
@@ -53,7 +53,7 @@
     </section>
 
         <section class="page" id="page-library" hidden>
-      <header class="page-header"><div><h1>Library</h1><p>Your last 300 screenshots, newest first.</p></div>
+      <header class="page-header"><div><h1>Library</h1><p>Your last 300 screenshots and recordings, newest first.</p></div>
         <button class="text-button" id="library-clear" hidden>Clear library</button></header>
       <div class="library-grid" id="library-grid"></div>
       <div class="empty" id="library-empty"><div class="empty-icon glass"><svg><use href="#i-library"/></svg></div><h2>No screenshots yet</h2><p>Screenshots you take show up here. Copy, save or open any of them again later.</p><button class="button primary" data-action="captureArea">Capture an area</button></div>
@@ -155,6 +155,21 @@
             <span class="row-text"><span>Updates</span><span class="row-sub" id="update-status-text"></span></span>
             <button class="text-button" id="update-check">Check now</button>
           </div>
+        </div>
+        <h3 class="group-title">Recording</h3>
+        <div class="group glass">
+          <label class="row"><span>Record sound from this PC</span><input type="checkbox" class="switch" data-pref="recordDesktopAudio"></label>
+          <label class="row"><span>Record the microphone</span><input type="checkbox" class="switch" data-pref="recordMicrophone"></label>
+          <label class="row"><span>Show the pointer</span><input type="checkbox" class="switch" data-pref="recordShowCursor"></label>
+          <label class="row"><span>Frame rate</span>
+            <select data-pref="recordFps" data-number>
+              <option value="30">30 frames per second</option><option value="60">60 frames per second</option>
+            </select></label>
+          <label class="row"><span>Countdown before recording</span>
+            <select data-pref="recordCountdownSeconds" data-number>
+              <option value="0">None</option><option value="3">3 seconds</option><option value="5">5 seconds</option>
+            </select></label>
+          <p class="row-note">Recordings are saved as MP4 videos in the Library. The microphone uses your default input; if it records silence, allow desktop apps to use the microphone in Windows Settings → Privacy &amp; security → Microphone.</p>
         </div>
         <h3 class="group-title">Holiday sound</h3>
         <div class="group glass">

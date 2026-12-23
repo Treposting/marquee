@@ -1,7 +1,9 @@
-// Counts down from ?s=N once a second. Marquee closes this window when the time is up.
+// Counts down from ?s=N once a second, before a screenshot or a recording (?what=). Marquee closes this window when the time is up.
 "use strict";
 const count = document.getElementById("count");
-let left = Number(new URLSearchParams(location.search).get("s")) || 5;
+const params = new URLSearchParams(location.search);
+let left = Number(params.get("s")) || 5;
+document.getElementById("label").textContent = `${params.get("what") === "Recording" ? "Recording" : "Screenshot"} in`;
 count.textContent = left;
 const timer = setInterval(() => {
   left -= 1;

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Marquee recording</title>
+  <style>
+    /* The recording toolbar: timer, pause, stop and discard. Windows leaves it out of the video. */
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #1D1D1F; user-select: none; cursor: default; }
+    body {
+      display: flex; align-items: center; gap: 4px; padding: 0 8px 0 14px; box-sizing: border-box;
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: #fff; font-size: 14px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #FF453A; flex: none; animation: pulse 1.6s ease-in-out infinite; }
+    body.paused .dot { background: #FFCF1A; animation: none; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
+    #time { min-width: 52px; margin: 0 6px 0 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    button {
+      display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px;
+      background: transparent; color: rgba(255, 255, 255, .88); cursor: pointer;
+    }
+    button:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+    button:focus-visible { outline: 2px solid #FFCF1A; outline-offset: -2px; }
+    button.stop { width: auto; padding: 0 12px; gap: 6px; display: flex; align-items: center; background: #FFCF1A; color: #1D1D1F; font: inherit; font-weight: 600; margin-left: auto; }
+    button.stop:hover { background: #FFD84A; color: #1D1D1F; }
+    [hidden] { display: none !important; }
+    svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .stop svg { width: 12px; height: 12px; fill: currentColor; stroke: none; }
+  </style>
+</head>
+<body>
+  <span class="dot" aria-hidden="true"></span>
+  <span id="time" role="timer" aria-label="Recording time">0:00</span>
+  <button id="pause" title="Pause" aria-label="Pause">
+    <svg id="icon-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>
+    <svg id="icon-resume" viewBox="0 0 24 24" hidden><path d="M8 5.5v13l10-6.5z"/></svg>
+  </button>
+  <button id="discard" title="Discard recording" aria-label="Discard recording">
+    <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.5 11v5M13.5 11v5"/></svg>
+  </button>
+  <button class="stop" id="stop" title="Stop and keep the recording">
+    <svg viewBox="0 0 12 12"><rect width="12" height="12" rx="2"/></svg>Stop
+  </button>
+  <script src="record-bar.js"></script>
+</body>
+</html>

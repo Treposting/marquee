@@ -242,19 +242,30 @@ function shotAction(node, command, item, done) {
   invoke(command, { id: item.id }).then(() => done && shotStatus(node, done)).catch((e) => shotStatus(node, String(e)));
 }
 
+/** A recording's length as m:ss. */
+function length(seconds) {
+  const s = Math.max(0, Math.round(seconds ?? 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 async function renderLibrary() {
   const items = await invoke("library_list");
   const grid = $("#library-grid");
   grid.replaceChildren(...items.map((item) => {
-    const node = el("article", { class: "shot", "aria-label": `Screenshot from ${when(item.created)}, ${item.width} by ${item.height}` },
+    const video = item.kind === "recording";
+    const label = video
+      ? `Recording from ${when(item.created)}, ${length(item.duration)} long`
+      : `Screenshot from ${when(item.created)}, ${item.width} by ${item.height}`;
+    const node = el("article", { class: "shot", "aria-label": label },
       el("img", { src: convertFileSrc(item.thumb), alt: "", loading: "lazy", draggable: "false" }),
+      video ? el("span", { class: "length" }, length(item.duration)) : null,
       el("div", { class: "shot-meta" }, el("span", {}, when(item.created)), el("span", {}, `${item.width} × ${item.height}`)));
     node.insertBefore(el("div", { class: "shot-actions" },
       el("button", { class: "big primary", onclick: () => shotAction(node, "library_copy", item, "Copied") }, "Copy"),
       el("button", { class: "big", onclick: () => shotAction(node, "library_save", item, "Saved") }, "Save"),
       el("div", { class: "shot-corner" },
-        el("button", { class: "round", title: "Annotate", "aria-label": "Annotate", onclick: () => shotAction(node, "library_annotate", item) }, icon("i-annotate")),
-        el("button", { class: "round", title: "Pin above other windows", "aria-label": "Pin", onclick: () => shotAction(node, "library_pin", item) }, icon("i-pin")),
+        video ? null : el("button", { class: "round", title: "Annotate", "aria-label": "Annotate", onclick: () => shotAction(node, "library_annotate", item) }, icon("i-annotate")),
+        video ? null : el("button", { class: "round", title: "Pin above other windows", "aria-label": "Pin", onclick: () => shotAction(node, "library_pin", item) }, icon("i-pin")),
         el("button", { class: "round", title: "Open", "aria-label": "Open", onclick: () => shotAction(node, "library_open", item) }, icon("i-open")),
         el("button", { class: "round", title: "Show in folder", "aria-label": "Show in folder", onclick: () => shotAction(node, "library_reveal", item) }, icon("i-folder")),
         el("button", { class: "round", title: "Delete", "aria-label": "Delete", onclick: () => shotAction(node, "library_delete", item) }, icon("i-trash")))),

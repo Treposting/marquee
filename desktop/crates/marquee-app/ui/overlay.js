@@ -25,6 +25,7 @@ let info = null;
 let windowRects = []; // arrives just after the overlay shows
 let aio = false;
 let textMode = false; // Copy Text
+let recordMode = false; // Record Area
 let mode = "area";
 let pointer = null; // CSS pixels
 let sel = null; // the selection { x, y, w, h } in CSS pixels; null means the full screen
@@ -77,9 +78,11 @@ function setMode(next) {
   if (mode === "window") {
     hint.innerHTML = aio
       ? "Click a window · <kbd>Space</kbd> back to the area · <kbd>Esc</kbd> cancel"
-      : "Click a window · <kbd>Space</kbd> drag an area · <kbd>Esc</kbd> cancel";
+      : `Click a window${recordMode ? " to record it" : ""} · <kbd>Space</kbd> drag an area · <kbd>Esc</kbd> cancel`;
   } else if (aio) {
     hint.innerHTML = "Drag to select an area, or choose an action for the full screen";
+  } else if (recordMode) {
+    hint.innerHTML = "Drag to select an area to record · <kbd>Space</kbd> pick a window · <kbd>Esc</kbd> cancel";
   } else if (textMode) {
     hint.innerHTML = "Drag over text or a QR code to copy it · <kbd>Space</kbd> pick a window · <kbd>Esc</kbd> cancel";
   } else {
@@ -336,6 +339,7 @@ async function start() {
   if (!info) return;
   aio = info.mode === "aio";
   textMode = info.mode === "text";
+  recordMode = info.mode === "record";
   finished = false;
   sel = null;
   gesture = null;

@@ -61,6 +61,21 @@ pub fn hide_main<R: Runtime>(app: &AppHandle<R>) -> bool {
 /// Rounded corners for Marquee's small borderless windows (Quick Access, the self-timer), as
 /// Windows 11 draws them for normal windows. Does nothing on Windows 10 or other systems.
 #[allow(unused_variables)]
+/// Keeps a window out of screenshots and recordings (Windows 10 2004 and later), so the
+/// recording toolbar and outline never show up in what they record.
+pub fn exclude_from_capture<R: Runtime>(window: &tauri::WebviewWindow<R>) {
+    #[cfg(windows)]
+    if let Ok(hwnd) = window.hwnd() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{SetWindowDisplayAffinity, WDA_EXCLUDEFROMCAPTURE};
+        // SAFETY: a valid window handle.
+        unsafe {
+            SetWindowDisplayAffinity(hwnd.0 as _, WDA_EXCLUDEFROMCAPTURE);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}
+
 pub fn round_corners<R: Runtime>(window: &tauri::WebviewWindow<R>) {
     #[cfg(windows)]
     if let Ok(hwnd) = window.hwnd() {

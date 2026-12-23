@@ -39,10 +39,13 @@ pub struct Preferences {
     /// Executable names whose copies are never stored.
     pub ignored_apps: Vec<String>,
     // Recording
+    /// Frames per second: 30 or 60.
     pub record_fps: u32,
     pub record_show_cursor: bool,
-    pub record_audio: bool,
+    /// What the PC plays (WASAPI loopback).
+    pub record_desktop_audio: bool,
     pub record_microphone: bool,
+    /// 0 starts at once.
     pub record_countdown_seconds: u32,
     // Measure
     pub measure_tolerance: u32,
@@ -76,7 +79,7 @@ impl Default for Preferences {
             ignored_apps: DEFAULT_IGNORED_APPS.iter().map(|s| s.to_string()).collect(),
             record_fps: 30,
             record_show_cursor: true,
-            record_audio: false,
+            record_desktop_audio: true,
             record_microphone: false,
             record_countdown_seconds: 3,
             measure_tolerance: 12,

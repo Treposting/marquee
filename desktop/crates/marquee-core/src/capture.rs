@@ -6,15 +6,24 @@ use std::path::{Path, PathBuf};
 use chrono::NaiveDateTime;
 
 pub fn file_name(at: NaiveDateTime, suffix: &str) -> String {
-    format!("Marquee {}{suffix}.png", at.format("%Y-%m-%d at %H.%M.%S"))
+    named(at, suffix, "png")
+}
+
+fn named(at: NaiveDateTime, suffix: &str, ext: &str) -> String {
+    format!("Marquee {}{suffix}.{ext}", at.format("%Y-%m-%d at %H.%M.%S"))
 }
 
 /// A path in `dir` that doesn't exist yet.
 pub fn unique_path(dir: &Path, at: NaiveDateTime) -> PathBuf {
-    let mut path = dir.join(file_name(at, ""));
+    unique_path_with(dir, at, "png")
+}
+
+/// A path in `dir` that doesn't exist yet, for a file with extension `ext` ("png", "mp4").
+pub fn unique_path_with(dir: &Path, at: NaiveDateTime, ext: &str) -> PathBuf {
+    let mut path = dir.join(named(at, "", ext));
     let mut n = 2;
     while path.exists() {
-        path = dir.join(file_name(at, &format!(" ({n})")));
+        path = dir.join(named(at, &format!(" ({n})"), ext));
         n += 1;
     }
     path

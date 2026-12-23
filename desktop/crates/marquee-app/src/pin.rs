@@ -34,6 +34,7 @@ pub struct PinInfo {
 /// Pins a Library item. `at` is the top-left corner in physical pixels, e.g. where the area
 /// was on screen; otherwise the pin opens in the middle of the display under the pointer.
 pub fn open(app: &AppHandle, id: &str, at: Option<(i32, i32)>) -> Result<(), String> {
+    library::screenshot_only(app, id)?;
     let (width, height) = {
         let state = app.state::<LibraryState>();
         let library = state.0.lock().unwrap();

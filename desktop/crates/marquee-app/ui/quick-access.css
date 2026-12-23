@@ -56,3 +56,13 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 .tab { background: var(--yellow); color: var(--ink); font-weight: 700; }
 .tab:hover { background: var(--yellow); filter: brightness(.96); }
 @media (prefers-reduced-motion: reduce) { .actions { transition: none; } }
+
+/* A recording's length over its thumbnail */
+.length {
+  position: absolute; top: 8px; left: 8px; padding: 2px 8px 2px 20px; border-radius: 999px;
+  background: rgb(0 0 0 / .62); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.length::before {
+  content: ""; position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+  border-style: solid; border-width: 5px 0 5px 8px; border-color: transparent transparent transparent #fff;
+}

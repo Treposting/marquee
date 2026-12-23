@@ -43,6 +43,14 @@ pub fn apply(app: &AppHandle, prefs: &Preferences) {
     std::thread::spawn(move || imp::play(wanted, volume));
 }
 
+/// Pauses the sound while a recording runs, so it isn't recorded, and resumes it after.
+pub fn pause_for_recording(app: &AppHandle, recording: bool) {
+    let prefs = app.state::<crate::AppState>().prefs.lock().unwrap().clone();
+    if prefs.holiday_sound {
+        std::thread::spawn(move || imp::set_paused(recording));
+    }
+}
+
 #[cfg(windows)]
 mod imp {
     use std::sync::Mutex;
@@ -84,6 +92,13 @@ mod imp {
         }
     }
 
+    pub fn set_paused(paused: bool) {
+        let _ = unsafe { RoInitialize(RO_INIT_MULTITHREADED) };
+        if let Some(playing) = PLAYING.lock().unwrap().as_ref() {
+            let _ = if paused { playing.player.Pause() } else { playing.player.Play() };
+        }
+    }
+
     fn start(address: &str, volume: f64) -> windows::core::Result<MediaPlayer> {
         let uri = Uri::CreateUri(&HSTRING::from(address))?;
         let source = MediaSource::CreateFromUri(&uri)?;
@@ -99,4 +114,5 @@ mod imp {
 #[cfg(not(windows))]
 mod imp {
     pub fn play(_address: Option<String>, _volume: f64) {}
+    pub fn set_paused(_paused: bool) {}
 }

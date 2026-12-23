@@ -48,6 +48,10 @@ pub enum Target {
     Color,
     /// Copy Text: drag over text or a QR code (Space picks a window); its text is copied.
     Text,
+    /// Record Area: drag an area (Space picks a window), then it's recorded.
+    RecordArea,
+    /// Record Screen: the display under the pointer is recorded.
+    RecordScreen,
 }
 
 /// Ignores a second request while a capture is under way (a held-down shortcut, a double click,
@@ -64,12 +68,33 @@ pub fn run(app: &AppHandle, target: Target) {
     let app = app.clone();
     thread::spawn(move || {
         if target == Target::Timed {
-            countdown(&app, point, TIMER_SECONDS);
+            countdown(&app, point, TIMER_SECONDS, "Screenshot");
         } else if was_showing {
             // Give our window time to leave the screen before it's captured.
             thread::sleep(Duration::from_millis(200));
         }
         match target {
+            Target::RecordScreen => {
+                BUSY.store(false, Ordering::SeqCst);
+                match capture_monitor(point) {
+                    Ok(monitor) => {
+                        let origin = (monitor.x().unwrap_or(0), monitor.y().unwrap_or(0));
+                        let size = (monitor.width().unwrap_or(0), monitor.height().unwrap_or(0));
+                        match marquee_core::record::video_rect(
+                            0,
+                            0,
+                            size.0 as i64,
+                            size.1 as i64,
+                            size.0,
+                            size.1,
+                        ) {
+                            Some(rect) => crate::record::begin(&app, origin, size, rect),
+                            None => notify(&app, "Couldn't start recording", "The display is too small."),
+                        }
+                    }
+                    Err(message) => notify(&app, "Couldn't start recording", &message),
+                }
+            }
             Target::FullScreen | Target::Timed => finish(
                 &app,
                 capture_monitor(point).and_then(|m| m.capture_image().map_err(|e| e.to_string())),
@@ -80,7 +105,8 @@ pub fn run(app: &AppHandle, target: Target) {
             | Target::AllInOne
             | Target::Measure
             | Target::Color
-            | Target::Text => {
+            | Target::Text
+            | Target::RecordArea => {
                 if let Err(message) = open_overlay(&app, point, target) {
                     finish(&app, Err(message), point);
                 }
@@ -92,13 +118,13 @@ pub fn run(app: &AppHandle, target: Target) {
 /// Shows a small 5-4-3-2-1 countdown in the middle of the display that will be captured, and
 /// returns once it has run out and left the screen. It never takes the keyboard, so you can
 /// keep working in the app you're capturing.
-fn countdown(app: &AppHandle, point: Option<(i32, i32)>, seconds: u32) {
+pub fn countdown(app: &AppHandle, point: Option<(i32, i32)>, seconds: u32, what: &str) {
     let shown = capture_monitor(point).ok().and_then(|monitor| {
         let scale = monitor.scale_factor().unwrap_or(1.0) as f64;
         let side = 150.0;
         let (mx, my) = (monitor.x().unwrap_or(0) as f64, monitor.y().unwrap_or(0) as f64);
         let (mw, mh) = (monitor.width().unwrap_or(0) as f64, monitor.height().unwrap_or(0) as f64);
-        let url = WebviewUrl::App(format!("countdown.html?s={seconds}").into());
+        let url = WebviewUrl::App(format!("countdown.html?s={seconds}&what={what}").into());
         let window = WebviewWindowBuilder::new(app, COUNTDOWN, url)
             .title("Marquee self-timer")
             .inner_size(side, side)
@@ -313,6 +339,7 @@ pub fn overlay_info(session: State<Session>) -> Option<OverlayInfo> {
             Target::Measure => "measure",
             Target::Color => "color",
             Target::Text => "text",
+            Target::RecordArea => "record",
             _ => "area",
         },
     })
@@ -363,6 +390,29 @@ pub fn overlay_finish(app: AppHandle, selection: Selection) {
         let _ = overlay.hide();
     }
     let Some(frozen) = frozen else { return };
+    if frozen.mode == Target::RecordArea {
+        BUSY.store(false, Ordering::SeqCst);
+        let (w, h) = (frozen.image.width(), frozen.image.height());
+        let rect = match selection {
+            Selection::Area { x, y, width, height, .. } => Some((x, y, width, height)),
+            Selection::Window { id } => frozen
+                .windows
+                .iter()
+                .flatten()
+                .find(|r| r.id == id)
+                .map(|r| (r.x as i64, r.y as i64, r.width as i64, r.height as i64)),
+            Selection::Settings | Selection::Cancel => return,
+        };
+        match rect.and_then(|(x, y, rw, rh)| marquee_core::record::video_rect(x, y, rw, rh, w, h)) {
+            Some(rect) => crate::record::begin(&app, frozen.origin, (w, h), rect),
+            None => notify(
+                &app,
+                "Couldn't start recording",
+                "The area was too small. Drag to select a larger one.",
+            ),
+        }
+        return;
+    }
     thread::spawn(move || {
         let result = match selection {
             Selection::Cancel => {
@@ -573,13 +623,13 @@ pub fn save_folder(app: &AppHandle, prefs: &Preferences) -> PathBuf {
     })
 }
 
-fn file_label(path: &std::path::Path) -> String {
+pub fn file_label(path: &std::path::Path) -> String {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let folder = path.parent().map(|p| p.display().to_string()).unwrap_or_default();
     format!("{name} in {folder}")
 }
 
-fn notify(app: &AppHandle, title: &str, body: &str) {
+pub fn notify(app: &AppHandle, title: &str, body: &str) {
     if let Err(e) = app.notification().builder().title(title).body(body).show() {
         eprintln!("Marquee: {title}: {body} ({e})");
     }

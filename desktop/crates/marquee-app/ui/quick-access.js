@@ -52,18 +52,27 @@ function dismiss(id) {
   invoke("quick_access_dismiss", { id });
 }
 
+/** A recording's length as m:ss. */
+function length(seconds) {
+  const s = Math.max(0, Math.round(seconds ?? 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 function card(item) {
   const width = 224; // #stack's content width
   const height = Math.round(Math.min(180, Math.max(80, (width * item.height) / item.width)));
-  const node = el("article", { class: "card", "aria-label": `Screenshot, ${item.width} by ${item.height}` },
-    el("img", { class: "thumb", src: convertFileSrc(item.thumb), alt: "", style: `height:${height}px`, draggable: "false" }));
+  const video = item.kind === "recording";
+  const label = video ? `Recording, ${length(item.duration)}` : `Screenshot, ${item.width} by ${item.height}`;
+  const node = el("article", { class: "card", "aria-label": label },
+    el("img", { class: "thumb", src: convertFileSrc(item.thumb), alt: "", style: `height:${height}px`, draggable: "false" }),
+    video ? el("span", { class: "length" }, length(item.duration)) : null);
   node.append(
     el("div", { class: "actions" },
       el("button", { class: "big primary", onclick: () => run(node, invoke("library_copy", { id: item.id }), "Copied") }, "Copy"),
       el("button", { class: "big", onclick: () => run(node, invoke("library_save", { id: item.id }), "Saved") }, "Save")),
     el("div", { class: "corner" },
-      el("button", { "aria-label": "Annotate", title: "Annotate", onclick: () => { run(node, invoke("library_annotate", { id: item.id })); dismiss(item.id); } }, icon("q-annotate")),
-      el("button", { "aria-label": "Pin", title: "Pin above other windows", onclick: () => { run(node, invoke("library_pin", { id: item.id })); dismiss(item.id); } }, icon("q-pin")),
+      video ? null : el("button", { "aria-label": "Annotate", title: "Annotate", onclick: () => { run(node, invoke("library_annotate", { id: item.id })); dismiss(item.id); } }, icon("q-annotate")),
+      video ? null : el("button", { "aria-label": "Pin", title: "Pin above other windows", onclick: () => { run(node, invoke("library_pin", { id: item.id })); dismiss(item.id); } }, icon("q-pin")),
       el("button", { "aria-label": "Open", title: "Open", onclick: () => run(node, invoke("library_open", { id: item.id })) }, icon("q-open")),
       el("button", { "aria-label": "Show in folder", title: "Show in folder", onclick: () => run(node, invoke("library_reveal", { id: item.id })) }, icon("q-folder")),
       el("button", { "aria-label": "Close", title: "Close", onclick: () => dismiss(item.id) }, icon("q-close"))),

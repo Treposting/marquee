@@ -20,6 +20,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
             "open" => window::show_main(app, None),
             "update" => updater::show(app),
             "holiday" => toggle_holiday(app),
+            "record-stop" => crate::record::stop(app),
             "quit" => app.exit(0),
             id => {
                 if let Some(action) = Action::from_id(id) {
@@ -89,6 +90,10 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let separator = || PredefinedMenuItem::separator(app);
 
     let menu = Menu::new(app)?;
+    if crate::record::is_recording(app) {
+        let stop = MenuItem::with_id(app, "record-stop", "Stop Recording", true, None::<&str>)?;
+        menu.append_items(&[&stop, &separator()?])?;
+    }
     if let Some(version) = updater::available_version(app) {
         let update = format!("Update to Marquee {version}…");
         menu.append_items(&[&MenuItem::with_id(app, "update", update, true, None::<&str>)?, &separator()?])?;

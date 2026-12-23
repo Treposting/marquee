@@ -1,5 +1,5 @@
-//! The capture library: every screenshot kept as a PNG with a small thumbnail, newest first,
-//! up to 300 like the macOS app. The index is `library.json` in the same folder.
+//! The capture library: every screenshot kept as a PNG and every recording as an MP4, each with
+//! a small thumbnail, newest first, up to 300 like the macOS app. The index is `library.json` in the same folder.
 
 use std::fs;
 use std::io;
@@ -17,11 +17,46 @@ pub struct LibraryItem {
     pub width: u32,
     pub height: u32,
     pub created: DateTime<Utc>,
+    /// Items from before recordings are screenshots.
+    #[serde(default)]
+    pub kind: ItemKind,
+    /// A recording's length in seconds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub duration: Option<f64>,
+}
+
+/// What a library item holds.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum ItemKind {
+    #[default]
+    Screenshot,
+    Recording,
 }
 
 impl LibraryItem {
     pub fn new(width: u32, height: u32, created: DateTime<Utc>) -> LibraryItem {
-        LibraryItem { id: uuid::Uuid::new_v4().to_string(), width, height, created }
+        LibraryItem {
+            id: uuid::Uuid::new_v4().to_string(),
+            width,
+            height,
+            created,
+            kind: ItemKind::Screenshot,
+            duration: None,
+        }
+    }
+
+    /// A screen recording of `duration` seconds.
+    pub fn recording(width: u32, height: u32, created: DateTime<Utc>, duration: f64) -> LibraryItem {
+        LibraryItem {
+            kind: ItemKind::Recording,
+            duration: Some(duration),
+            ..LibraryItem::new(width, height, created)
+        }
+    }
+
+    pub fn is_recording(&self) -> bool {
+        self.kind == ItemKind::Recording
     }
 }
 
@@ -54,8 +89,10 @@ impl Library {
         self.items.iter().find(|i| i.id == id)
     }
 
+    /// The item's file: a PNG for a screenshot, an MP4 for a recording.
     pub fn image_path(&self, item: &LibraryItem) -> PathBuf {
-        self.dir.join(format!("{}.png", item.id))
+        let ext = if item.is_recording() { "mp4" } else { "png" };
+        self.dir.join(format!("{}.{ext}", item.id))
     }
 
     pub fn thumb_path(&self, item: &LibraryItem) -> PathBuf {
@@ -157,6 +194,21 @@ mod tests {
         assert!(library.get(&oldest.id).is_none());
         assert!(!library.image_path(&oldest).exists());
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn recordings_are_mp4s_and_old_items_are_screenshots() {
+        let recording = LibraryItem::recording(1280, 720, Utc::now(), 12.5);
+        let library = Library::load(&temp_dir());
+        assert!(library.image_path(&recording).to_string_lossy().ends_with(".mp4"));
+        let old: LibraryItem =
+            serde_json::from_str(r#"{"id":"a","width":1,"height":1,"created":"2026-01-01T00:00:00Z"}"#)
+                .unwrap();
+        assert_eq!(old.kind, ItemKind::Screenshot);
+        assert!(library.image_path(&old).to_string_lossy().ends_with(".png"));
+        let json = serde_json::to_string(&recording).unwrap();
+        assert!(json.contains(r#""kind":"recording""#) && json.contains(r#""duration":12.5"#));
+        fs::remove_dir_all(library.dir()).unwrap();
     }
 
     #[test]

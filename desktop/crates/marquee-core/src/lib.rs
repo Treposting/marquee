@@ -12,6 +12,7 @@ pub mod library;
 pub mod linkmeta;
 pub mod prefs;
 pub mod recognized;
+pub mod record;
 pub mod shortcuts;
 pub mod sound;
 pub mod update;
