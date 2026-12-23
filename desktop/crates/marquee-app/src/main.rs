@@ -9,6 +9,7 @@ mod annotate;
 mod capture;
 mod clipboard;
 mod colors;
+mod holiday;
 mod library;
 mod link_prompt;
 mod ocr;
@@ -63,6 +64,7 @@ fn get_prefs(state: State<AppState>) -> Preferences {
 fn set_prefs(app: AppHandle, state: State<AppState>, prefs: Preferences) -> Result<(), String> {
     prefs.save(&state.prefs_path).map_err(|e| format!("Couldn't save settings: {e}"))?;
     let launch = prefs.launch_at_login;
+    holiday::apply(&app, &prefs);
     *state.prefs.lock().unwrap() = prefs;
     let autolaunch = app.autolaunch();
     let result = if launch { autolaunch.enable() } else { autolaunch.disable() };
@@ -119,6 +121,34 @@ async fn choose_save_folder(app: AppHandle) -> Result<Option<String>, String> {
     Ok(Some(path.display().to_string()))
 }
 
+/// Picks an audio file for the holiday sound, switches to it and turns the sound on.
+#[tauri::command]
+async fn holiday_choose_file(app: AppHandle) -> Result<Option<Preferences>, String> {
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Choose a holiday sound")
+        .add_filter("Audio", &["mp3", "m4a", "aac", "wav", "wma", "flac"])
+        .blocking_pick_file();
+    let Some(path) = picked.and_then(|p| p.into_path().ok()) else { return Ok(None) };
+    let state = app.state::<AppState>();
+    let mut prefs = state.prefs.lock().unwrap().clone();
+    prefs.holiday_sound_file = Some(path);
+    prefs.holiday_sound_source = marquee_core::holiday::HolidaySource::File;
+    prefs.holiday_sound = true;
+    prefs.save(&state.prefs_path).map_err(|e| format!("Couldn't save settings: {e}"))?;
+    holiday::apply(&app, &prefs);
+    *state.prefs.lock().unwrap() = prefs.clone();
+    tray::refresh(&app);
+    Ok(Some(prefs))
+}
+
+/// Why a holiday sound link can't be played, if it can't.
+#[tauri::command]
+fn holiday_link_problem(link: String) -> Option<&'static str> {
+    marquee_core::holiday::link_problem(&link)
+}
+
 #[tauri::command]
 fn app_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
@@ -157,6 +187,8 @@ fn main() {
             take_page,
             save_folder,
             choose_save_folder,
+            holiday_choose_file,
+            holiday_link_problem,
             capture::overlay_info,
             capture::overlay_windows,
             capture::overlay_frame,
@@ -217,6 +249,7 @@ fn main() {
             let prefs_path = config_dir.join("settings.json");
             let prefs = Preferences::load(&prefs_path);
             let launch_at_login = prefs.launch_at_login;
+            holiday::apply(app.handle(), &prefs);
             app.manage(AppState { prefs: Mutex::new(prefs), prefs_path });
             // Rewrite the startup entry each launch: it then carries the current path and the
             // flag below, even if it was made by an older version or before a reinstall.

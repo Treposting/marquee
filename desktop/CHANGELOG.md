@@ -2,6 +2,11 @@
 
 Early previews of the Windows app. The Release Windows workflow copies a version's section into its pre-release notes.
 
+## 0.4.8
+
+- **Holiday sound.** Turn on a quiet music-box "Silent Night" that loops in the background while you work, or play your own audio file or a link to an audio file or internet radio stream. It's off unless you turn it on, and has its own volume. Turn it on in Settings → Holiday sound, or with **Holiday sound** in the tray menu. YouTube and music-service links can't be played; use a direct audio link instead.
+- **A Christmas icon for the holidays.** The app, tray and installer icon is dressed for the season: candy-cane corners and a present on a snowy green background. The usual icon comes back in January.
+
 ## 0.4.7
 
 - **Copy Text.** Drag over any text on screen and Marquee copies it, using Windows' own text recognition (the same as the Snipping Tool's). It reads **QR codes** too: their contents are copied along with any text around them. Start it with a shortcut you set in Settings → Shortcuts, from the tray menu or Home, or press **T** in All-in-One. Space switches to picking a window.

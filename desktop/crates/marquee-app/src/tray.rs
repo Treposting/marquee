@@ -2,11 +2,11 @@
 
 use marquee_core::shortcuts::{Action, Category};
 use tauri::image::Image;
-use tauri::menu::{IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{AppHandle, Manager, Wry};
+use tauri::{AppHandle, Emitter, Manager, Wry};
 
-use crate::{actions, updater, window, AppState};
+use crate::{actions, holiday, updater, window, AppState};
 
 pub fn install(app: &AppHandle) -> tauri::Result<()> {
     let size = 32;
@@ -19,6 +19,7 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         .on_menu_event(|app, event| match event.id.as_ref() {
             "open" => window::show_main(app, None),
             "update" => updater::show(app),
+            "holiday" => toggle_holiday(app),
             "quit" => app.exit(0),
             id => {
                 if let Some(action) = Action::from_id(id) {
@@ -38,6 +39,20 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
         })
         .build(app)?;
     Ok(())
+}
+
+/// Turns the holiday sound on or off from the menu, and tells an open Settings page.
+fn toggle_holiday(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    let mut prefs = state.prefs.lock().unwrap().clone();
+    prefs.holiday_sound = !prefs.holiday_sound;
+    if let Err(e) = prefs.save(&state.prefs_path) {
+        eprintln!("Marquee: couldn't save settings: {e}");
+    }
+    holiday::apply(app, &prefs);
+    *state.prefs.lock().unwrap() = prefs;
+    let _ = app.emit("prefs-changed", ());
+    refresh(app);
 }
 
 /// Rebuilds the menu so it shows the current shortcuts.
@@ -67,6 +82,8 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let measure = item(Action::Measure)?;
     let color = item(Action::PickColor)?;
     let clipboard = item(Action::ClipboardHistory)?;
+    let holiday =
+        CheckMenuItem::with_id(app, "holiday", "Holiday sound", true, prefs.holiday_sound, None::<&str>)?;
     let open = MenuItem::with_id(app, "open", "Open Marquee", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit Marquee", true, None::<&str>)?;
     let separator = || PredefinedMenuItem::separator(app);
@@ -87,6 +104,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         &color,
         &clipboard,
         &separator()?,
+        &holiday,
         &open,
         &quit,
     ])?;

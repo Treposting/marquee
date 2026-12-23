@@ -157,7 +157,35 @@ function bindPrefs() {
     }
   }
   renderIgnored();
+  renderHoliday();
 }
+
+/** Shows the file or link row for the chosen holiday sound. */
+function renderHoliday() {
+  const source = $("#holiday-source").value;
+  $("#holiday-file-row").hidden = source !== "file";
+  $("#holiday-link-form").hidden = source !== "link";
+  $("#holiday-file").textContent = prefs.holidaySoundFile ? prefs.holidaySoundFile.split(/[\\/]/).pop() : "No file chosen";
+  if (document.activeElement !== $("#holiday-link")) $("#holiday-link").value = prefs.holidaySoundLink ?? "";
+}
+
+$("#holiday-source").addEventListener("change", renderHoliday);
+$("#holiday-choose").addEventListener("click", async () => {
+  const updated = await invoke("holiday_choose_file");
+  if (updated) { prefs = updated; bindPrefs(); }
+});
+$("#holiday-link-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const link = $("#holiday-link").value.trim();
+  const problem = await invoke("holiday_link_problem", { link });
+  $("#holiday-link-error").textContent = problem ?? "";
+  $("#holiday-link-error").hidden = !problem;
+  if (problem) return;
+  prefs.holidaySoundLink = link;
+  prefs.holidaySound = true;
+  bindPrefs();
+  save();
+});
 
 function renderIgnored() {
   const list = $("#ignored-apps");

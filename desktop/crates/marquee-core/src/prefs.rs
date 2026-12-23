@@ -24,6 +24,13 @@ pub struct Preferences {
     pub copy_paste_sound: bool,
     pub launch_at_login: bool,
     pub auto_check_updates: bool,
+    // Holiday sound
+    pub holiday_sound: bool,
+    pub holiday_sound_source: crate::holiday::HolidaySource,
+    pub holiday_sound_file: Option<PathBuf>,
+    pub holiday_sound_link: String,
+    /// 0 to 1.
+    pub holiday_sound_volume: f32,
     // Clipboard
     pub history_limit: usize,
     pub auto_paste: bool,
@@ -57,6 +64,11 @@ impl Default for Preferences {
             copy_paste_sound: true,
             launch_at_login: false,
             auto_check_updates: true,
+            holiday_sound: false,
+            holiday_sound_source: crate::holiday::HolidaySource::BuiltIn,
+            holiday_sound_file: None,
+            holiday_sound_link: String::new(),
+            holiday_sound_volume: 0.35,
             history_limit: 500,
             auto_paste: true,
             monitor_paused: false,

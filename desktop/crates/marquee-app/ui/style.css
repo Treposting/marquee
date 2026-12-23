@@ -331,3 +331,7 @@ input[type="text"] { flex: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Holiday sound */
+#holiday-link-error { color: var(--danger); }
+input[type="range"] { width: 200px; accent-color: var(--yellow-ink); }
