@@ -117,7 +117,8 @@ final class Updater: ObservableObject {
                     } else {
                         // Found in the background: a red dot and a notification, not a window
                         // popping up in the middle of your work.
-                        UpdateNotifier.announce(version: latest.description)
+                        UpdateNotifier.announce(version: latest.description,
+                                                headline: ReleaseNotes(info.body ?? "").headline)
                     }
                 } else {
                     state = .upToDate
@@ -311,26 +312,38 @@ struct UpdateView: View {
         case .checking, .idle:
             ProgressView().controlSize(.small)
         case .available:
-            ScrollView {
-                Text(notes)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
-                    .padding(10)
-            }
-            .frame(height: 170)
-            .background(Color.primary.opacity(0.04), in: Page.tile)
-            .overlay(Page.tile.strokeBorder(Color.primary.opacity(0.08)))
+            whatsNew
         case .downloading(let fraction):
             ProgressView(value: fraction)
+            whatsNew
+        case .readyToInstall:
+            whatsNew
         default:
             EmptyView()
         }
     }
 
-    private var notes: AttributedString {
-        let body = updater.release?.body ?? "No release notes."
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        return (try? AttributedString(markdown: body, options: options)) ?? AttributedString(body)
+    /// The release notes, before you install, while it downloads and before the restart.
+    private var whatsNew: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("What's new in \(updater.latestVersion?.description ?? "this version")")
+                    .font(.headline)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("Full notes on GitHub") { updater.openReleasePage() }
+                    .buttonStyle(.link)
+                    .font(.callout)
+            }
+            ScrollView {
+                ReleaseNotesView(notes: ReleaseNotes(updater.release?.body ?? ""))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+            }
+            .frame(height: 260)
+            .background(Color.primary.opacity(0.04), in: Page.tile)
+            .overlay(Page.tile.strokeBorder(Color.primary.opacity(0.08)))
+        }
     }
 
     @ViewBuilder
@@ -370,5 +383,47 @@ struct UpdateView: View {
         default:
             Button("Close") { updater.closeWindow() }.glassButtonStyle()
         }
+    }
+}
+
+/// Release notes laid out like a page: section headings, bullets with a hanging indent, and
+/// inline bold and links from the Markdown.
+@MainActor
+struct ReleaseNotesView: View {
+    let notes: ReleaseNotes
+
+    var body: some View {
+        if notes.isEmpty {
+            Text("This release has no notes yet.")
+                .foregroundStyle(.secondary)
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(notes.items) { item in
+                    switch item.block {
+                    case .heading(let title):
+                        Text(title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .padding(.top, item.id == 0 ? 0 : 6)
+                            .accessibilityAddTraits(.isHeader)
+                    case .bullet(let text):
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("•").foregroundStyle(.secondary).accessibilityHidden(true)
+                            Text(Self.inline(text))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    case .paragraph(let text):
+                        Text(Self.inline(text))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .textSelection(.enabled)
+        }
+    }
+
+    private static func inline(_ text: String) -> AttributedString {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
     }
 }

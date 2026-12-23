@@ -18,7 +18,7 @@ enum UpdateNotifier {
         UNUserNotificationCenter.current().delegate = delegate
     }
 
-    static func announce(version: String) {
+    static func announce(version: String, headline: String? = nil) {
         guard Preferences.notifyUpdates,
               UserDefaults.standard.string(forKey: notifiedKey) != version else { return }
         UserDefaults.standard.set(version, forKey: notifiedKey)
@@ -28,7 +28,8 @@ enum UpdateNotifier {
             guard (try? await center.requestAuthorization(options: [.alert, .sound])) == true else { return }
             let content = UNMutableNotificationContent()
             content.title = "Marquee \(version) is available"
-            content.body = "Click to see what's new and install it."
+            content.body = headline.map { "New: \($0). Click to see what's new and install it." }
+                ?? "Click to see what's new and install it."
             content.sound = .default
             try? await center.add(UNNotificationRequest(identifier: "marquee.update", content: content, trigger: nil))
         }
