@@ -4,6 +4,13 @@ All notable changes to Marquee. Versions follow [semantic versioning](https://se
 
 ## Unreleased
 
+### Added
+- **Holiday sound.** Turn on a quiet music-box "Silent Night" that loops in the background while you work, or play your own audio file or a link to an audio file or internet radio stream. It's off unless you turn it on, has its own volume, and pauses while you record so it doesn't end up in your videos. Turn it on in Settings → Capture → Holiday sound, or with **Holiday Sound** in the menu bar menu. YouTube and music-service links can't be played; use a direct audio link instead.
+
+### Changed
+- **A Christmas icon for the holidays.** The Marquee icon is dressed for the season: the corner marks are candy canes and the square is a present, on a snowy green background. The usual icon comes back in January.
+- **New colors for selections and the capture button.** Area and window selections, the Screenshot button, Measure's lines and highlighted video captions use Marquee's new coral and gold. Measure guides are now blue, so they stand apart from measurements.
+
 ## 0.5.24 — 2026-12-23
 
 ### Fixed

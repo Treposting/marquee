@@ -131,15 +131,15 @@ private final class PickerView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         NSColor.black.withAlphaComponent(0.25).setFill()
         let dim = NSBezierPath(rect: bounds)
-        let yellow = NSColor(calibratedRed: 1, green: 0.81, blue: 0.1, alpha: 1)
+        let coral = Brand.coralNS
         if let highlight {
             let local = highlight.offsetBy(dx: -screenFrame.minX, dy: -screenFrame.minY)
             dim.append(NSBezierPath(rect: local))
             dim.windingRule = .evenOdd
             dim.fill()
-            yellow.withAlphaComponent(0.12).setFill()
+            coral.withAlphaComponent(0.12).setFill()
             NSBezierPath(rect: local).fill()
-            yellow.setStroke()
+            coral.setStroke()
             let border = NSBezierPath(rect: local.insetBy(dx: 1.5, dy: 1.5))
             border.lineWidth = 3
             border.stroke()

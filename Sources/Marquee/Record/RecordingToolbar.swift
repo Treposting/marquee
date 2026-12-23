@@ -242,7 +242,7 @@ struct RecordingToolbar: View {
 
 // MARK: - Pieces
 
-private let tape = Color(red: 1, green: 0.81, blue: 0.1)
+private let tape = Brand.bulb
 private let recordRed = Color(red: 1, green: 0.23, blue: 0.19)
 
 

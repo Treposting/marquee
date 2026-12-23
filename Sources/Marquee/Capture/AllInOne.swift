@@ -257,7 +257,7 @@ private final class AllInOneOverlayView: NSView {
 
     private var drag: Drag?
     private static let minimumSize: CGFloat = 8
-    private static let yellow = NSColor(calibratedRed: 1, green: 0.81, blue: 0.1, alpha: 1)
+    private static let coral = Brand.coralNS
 
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -346,7 +346,7 @@ private final class AllInOneOverlayView: NSView {
             return
         }
 
-        Self.yellow.setStroke()
+        Self.coral.setStroke()
         let border = NSBezierPath(rect: selection.insetBy(dx: -0.75, dy: -0.75))
         border.lineWidth = 1.5
         border.stroke()
@@ -357,7 +357,7 @@ private final class AllInOneOverlayView: NSView {
                 let dot = NSBezierPath(ovalIn: NSRect(x: c.x - 4.5, y: c.y - 4.5, width: 9, height: 9))
                 NSColor.white.setFill()
                 dot.fill()
-                Self.yellow.setStroke()
+                Self.coral.setStroke()
                 dot.lineWidth = 1.5
                 dot.stroke()
             }
@@ -478,7 +478,7 @@ private struct AllInOneToolbar: View {
     let choose: (AllInOneController.Choice) -> Void
     let cancel: () -> Void
 
-    fileprivate static let yellow = Color(red: 1, green: 0.81, blue: 0.1)
+    fileprivate static let coral = Brand.coral
 
     var body: some View {
         GlassGroup(spacing: 10) {
@@ -577,8 +577,8 @@ private struct ModeButton: View {
     @State private var hoverTarget = false
 
     private var isShot: Bool { mode == .screenshot }
-    private var fill: Color { isShot ? AllInOneToolbar.yellow : Color.red.opacity(0.14) }
-    private var ink: Color { isShot ? Color.black.opacity(0.85) : .red }
+    private var fill: Color { isShot ? AllInOneToolbar.coral : Color.red.opacity(0.14) }
+    private var ink: Color { isShot ? Brand.plum : .red }
 
     var body: some View {
         let target = state.effectiveTarget(mode)
@@ -644,7 +644,7 @@ private struct TargetPicker: View {
             CircleButton(symbol: "chevron.left", help: "Back (Esc)") { state.choosing = nil }
             HStack(spacing: 5) {
                 Image(systemName: mode.symbol)
-                    .foregroundStyle(mode == .screenshot ? AllInOneToolbar.yellow : .red)
+                    .foregroundStyle(mode == .screenshot ? AllInOneToolbar.coral : .red)
                 Text(mode.title).lineLimit(1)
             }
             .font(.system(size: 12.5, weight: .semibold))

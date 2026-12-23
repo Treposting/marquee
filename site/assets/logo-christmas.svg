@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Marquee">
+  <defs>
+    <linearGradient id="pine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E7D52"/><stop offset="1" stop-color="#11432C"/></linearGradient>
+    <radialGradient id="glow" cx="0.55" cy="0.55" r="0.5"><stop offset="0" stop-color="#FFE38A" stop-opacity="0.35"/><stop offset="1" stop-color="#FFE38A" stop-opacity="0"/></radialGradient>
+    <pattern id="candy" patternUnits="userSpaceOnUse" width="36" height="36" patternTransform="rotate(45)">
+      <rect width="36" height="36" fill="#FFFFFF"/><rect width="16" height="36" fill="#E3342B"/>
+    </pattern>
+    <linearGradient id="gift" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD84A"/><stop offset="1" stop-color="#F2B90C"/></linearGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#04180F" flood-opacity="0.45"/></filter>
+    <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="116"/></clipPath>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="116" fill="url(#pine)"/>
+  <g clip-path="url(#tile)">
+    <rect x="16" y="16" width="480" height="480" fill="url(#glow)"/>
+    <g fill="#FFFFFF"><circle cx="180" cy="105" r="3" opacity="0.35"/><circle cx="395" cy="81" r="8" opacity="0.35"/><circle cx="433" cy="133" r="3" opacity="0.9"/><circle cx="221" cy="144" r="8" opacity="0.9"/><circle cx="66" cy="284" r="4" opacity="0.35"/><circle cx="462" cy="60" r="4" opacity="0.7"/><circle cx="335" cy="85" r="8" opacity="0.5"/><circle cx="67" cy="66" r="4" opacity="0.9"/><circle cx="383" cy="342" r="4" opacity="0.35"/><circle cx="418" cy="355" r="5" opacity="0.35"/><circle cx="91" cy="221" r="5" opacity="0.5"/><circle cx="443" cy="222" r="3" opacity="0.7"/><circle cx="255" cy="384" r="3" opacity="0.35"/><circle cx="448" cy="245" r="3" opacity="0.35"/><circle cx="423" cy="190" r="6" opacity="0.7"/><circle cx="113" cy="91" r="3" opacity="0.5"/><circle cx="372" cy="96" r="4" opacity="0.9"/><circle cx="209" cy="416" r="3" opacity="0.5"/><circle cx="422" cy="394" r="8" opacity="0.7"/><circle cx="345" cy="466" r="6" opacity="0.5"/><circle cx="105" cy="116" r="4" opacity="0.5"/><circle cx="45" cy="399" r="4" opacity="0.7"/><circle cx="162" cy="103" r="8" opacity="0.7"/><circle cx="94" cy="411" r="8" opacity="0.35"/><circle cx="237" cy="416" r="8" opacity="0.9"/><circle cx="122" cy="465" r="6" opacity="0.5"/><circle cx="87" cy="300" r="3" opacity="0.35"/><circle cx="450" cy="305" r="3" opacity="0.5"/><circle cx="305" cy="104" r="5" opacity="0.7"/><circle cx="90" cy="251" r="6" opacity="0.9"/><circle cx="249" cy="77" r="3" opacity="0.7"/><circle cx="129" cy="451" r="5" opacity="0.5"/><circle cx="338" cy="435" r="8" opacity="0.7"/><circle cx="463" cy="413" r="5" opacity="0.7"/><circle cx="432" cy="194" r="4" opacity="0.7"/><circle cx="381" cy="368" r="4" opacity="0.5"/><circle cx="394" cy="360" r="4" opacity="0.5"/><circle cx="53" cy="52" r="5" opacity="0.9"/></g>
+    <path d="M16 452c80-26 170-30 250-14c90 18 160 10 230-10V496H16z" fill="#FFFFFF" opacity="0.95"/>
+  </g>
+  <!-- gold star -->
+  <path transform="translate(404 112)" d="M0-30L8.8-12.1L28.5-9.3L14.3 4.6L17.6 24.3L0 15L-17.6 24.3L-14.3 4.6L-28.5-9.3L-8.8-12.1Z" fill="#FFCF1A" filter="url(#sh)"/>
+  <g filter="url(#sh)">
+    <!-- candy-cane brackets -->
+    <g fill="none" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M112 196V128a16 16 0 0 1 16-16h68" stroke="url(#candy)"/>
+      <path d="M400 316v68a16 16 0 0 1-16 16h-68" stroke="url(#candy)"/>
+    </g>
+    <!-- gold ribbon square -->
+    <rect x="166" y="166" width="124" height="124" rx="20" fill="none" stroke="#FFCF1A" stroke-width="26"/>
+    <!-- the present -->
+    <rect x="222" y="222" width="124" height="124" rx="20" fill="url(#gift)"/>
+    <rect x="273" y="222" width="22" height="124" fill="#E3342B"/>
+    <rect x="222" y="273" width="124" height="22" fill="#E3342B"/>
+    <path d="M284 224C262 194 230 196 234 213c3 13 28 13 50 11z" fill="#E3342B"/>
+    <path d="M284 224C306 194 338 196 334 213c-3 13-28 13-50 11z" fill="#E3342B"/>
+    <circle cx="284" cy="222" r="11" fill="#B8241D"/>
+  </g>
+</svg>

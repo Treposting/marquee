@@ -248,7 +248,7 @@ final class ScrollCaptureController {
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.contentView = NSHostingView(rootView:
             RoundedRectangle(cornerRadius: 3)
-                .strokeBorder(Color(red: 1, green: 0.81, blue: 0.1),
+                .strokeBorder(Brand.coral,
                               style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
         )
         window.orderFrontRegardless()

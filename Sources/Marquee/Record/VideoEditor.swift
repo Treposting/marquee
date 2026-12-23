@@ -192,8 +192,7 @@ struct TextLook {
         case .bold:
             self.init(foreground: .white, background: nil, weight: .heavy, scale: 0.08)
         case .highlight:
-            self.init(foreground: NSColor(calibratedWhite: 0.11, alpha: 1),
-                      background: NSColor(calibratedRed: 1, green: 0.81, blue: 0.1, alpha: 1), weight: .bold, scale: 0.055)
+            self.init(foreground: Brand.plumNS, background: Brand.bulbNS, weight: .bold, scale: 0.055)
         }
     }
 

@@ -30,10 +30,18 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN_DIR/Marquee" "$APP/Contents/MacOS/Marquee"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 
-# App icon (generated, so there are no binary assets in the repo).
-if [[ ! -f build/AppIcon.icns || ! -d build/AppIcon.icon ]]; then
+# Built-in holiday sound (Settings → Holiday sound).
+cp Resources/HolidaySound.m4a "$APP/Contents/Resources/HolidaySound.m4a"
+
+# App icon (generated, so there are no binary assets in the repo). scripts/icon-edition picks
+# the year-round icon ("standard") or the Christmas one ("christmas").
+EDITION="$(tr -d '[:space:]' < scripts/icon-edition 2>/dev/null || true)"
+ICON_SCRIPT=scripts/make-icon.swift
+[[ "$EDITION" == "christmas" ]] && ICON_SCRIPT=scripts/make-icon-christmas.swift
+if [[ ! -f build/AppIcon.icns || ! -d build/AppIcon.icon || "$(cat build/AppIcon.edition 2>/dev/null)" != "$EDITION" ]]; then
   rm -rf build/AppIcon.iconset build/AppIcon.icon build/AppIcon.icns
-  if swift scripts/make-icon.swift build/AppIcon.iconset build/AppIcon.icon && iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns; then
+  echo "$EDITION" > build/AppIcon.edition
+  if swift "$ICON_SCRIPT" build/AppIcon.iconset build/AppIcon.icon && iconutil -c icns build/AppIcon.iconset -o build/AppIcon.icns; then
     :
   else
     echo "warning: could not generate the app icon" >&2

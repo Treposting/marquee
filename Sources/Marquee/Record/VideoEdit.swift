@@ -14,7 +14,7 @@ struct TextOverlay: Identifiable, Equatable {
         case caption
         /// Large white text with a shadow.
         case bold
-        /// Dark text on Marquee yellow.
+        /// Dark text on Marquee gold.
         case highlight
         var id: String { rawValue }
         var title: String { rawValue.capitalized }

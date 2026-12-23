@@ -46,6 +46,11 @@ enum Preferences {
         case ignoredApps
         case recordResolution
         case notifyUpdates
+        case holidaySound
+        case holidaySoundSource
+        case holidaySoundFile
+        case holidaySoundLink
+        case holidaySoundVolume
     }
 
     static var defaults: UserDefaults { .standard }
@@ -88,6 +93,9 @@ enum Preferences {
             Key.measureTolerance.rawValue: 12,
             Key.autoCheckUpdates.rawValue: true,
             Key.notifyUpdates.rawValue: true,
+            Key.holidaySound.rawValue: false,
+            Key.holidaySoundSource.rawValue: HolidaySound.Source.builtIn.rawValue,
+            Key.holidaySoundVolume.rawValue: 0.35,
             Key.hasCompletedOnboarding.rawValue: false,
             Key.keepLibrary.rawValue: true,
             Key.menuBarIcon.rawValue: "camera.viewfinder",
@@ -166,6 +174,18 @@ enum Preferences {
     static var autoCheckUpdates: Bool { defaults.bool(forKey: Key.autoCheckUpdates.rawValue) }
     /// A notification when a new version is found in the background.
     static var notifyUpdates: Bool { defaults.bool(forKey: Key.notifyUpdates.rawValue) }
+
+    /// Background holiday sound: on or off, where it comes from, and how loud (0–1).
+    static var holidaySound: Bool {
+        get { defaults.bool(forKey: Key.holidaySound.rawValue) }
+        set { defaults.set(newValue, forKey: Key.holidaySound.rawValue) }
+    }
+    static var holidaySoundSource: HolidaySound.Source {
+        HolidaySound.Source(rawValue: defaults.string(forKey: Key.holidaySoundSource.rawValue) ?? "") ?? .builtIn
+    }
+    static var holidaySoundFile: String { defaults.string(forKey: Key.holidaySoundFile.rawValue) ?? "" }
+    static var holidaySoundLink: String { defaults.string(forKey: Key.holidaySoundLink.rawValue) ?? "" }
+    static var holidaySoundVolume: Double { defaults.double(forKey: Key.holidaySoundVolume.rawValue) }
     /// Keep a copy of every screenshot and recording in the Library.
     static var keepLibrary: Bool { defaults.bool(forKey: Key.keepLibrary.rawValue) }
 

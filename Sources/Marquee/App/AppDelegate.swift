@@ -20,7 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         observeShortcutChanges()
         monitor.start()
         let recording = RecordingController.shared
-        recording.onRecordingChanged = { [weak self] active in self?.setRecordingUI(active) }
+        recording.onRecordingChanged = { [weak self] active in
+            self?.setRecordingUI(active)
+            HolidaySound.shared.recordingChanged(active)
+        }
         recording.onFinished = { [weak self] url in self?.deliverRecording(url) }
         recording.onError = { [weak self] error in self?.showRecordingError(error) }
         ScrollCaptureController.shared.onFinished = { [weak self] url in self?.handleCapture(at: url) }
@@ -36,6 +39,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         installMainMenu()
+        HolidaySound.shared.update()
+        NotificationCenter.default.addObserver(forName: HolidaySound.didChange, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.rebuildMenu() }
+        }
         // Finder's "Annotate with Marquee" service (NSServices in Info.plist).
         NSApp.servicesProvider = self
         NSUpdateDynamicServices()
@@ -149,6 +156,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(actionItem(.clipboardHistory))
         menu.addItem(item("Annotate Image…", #selector(annotateImage)))
         menu.addItem(.separator())
+        let holiday = item("Holiday Sound", #selector(toggleHolidaySound))
+        holiday.state = Preferences.holidaySound ? .on : .off
+        menu.addItem(holiday)
         menu.addItem(item("Settings…", #selector(openSettings), key: ","))
         menu.addItem(item("About Marquee", #selector(showAbout)))
         menu.addItem(item("Buy Me a Coffee…", #selector(buyMeACoffee)))
@@ -185,6 +195,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func menuAction(_ sender: NSMenuItem) {
         guard let raw = sender.representedObject as? String, let action = ShortcutAction(rawValue: raw) else { return }
         perform(action)
+    }
+
+    @objc private func toggleHolidaySound() {
+        HolidaySound.shared.toggle()
     }
 
     @objc private func annotateImage() {

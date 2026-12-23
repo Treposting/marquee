@@ -10,7 +10,7 @@
   <meta property="og:image" content="https://treposting.github.io/marquee/assets/og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#FFCF1A">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo-christmas.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@500&display=swap">
@@ -389,12 +389,33 @@
       .caret { animation: none; }
       .toast, .cross, .btn { transition: none; }
     }
+
+    /* Holidays: a candy-cane ribbon, a string of lights and snow over the hero. */
+    .holiday { background: #14472F; color: #F6F2E8; font: 600 14px/1.4 var(--body); text-align: center;
+      padding: 10px var(--gutter-r) 10px var(--gutter); position: relative; }
+    .holiday::before { content: ""; position: absolute; inset: 0 0 auto; height: 6px;
+      background: repeating-linear-gradient(135deg, #E3342B 0 12px, #FFFFFF 12px 24px); }
+    .holiday { padding-top: 16px; }
+    .holiday a { color: #FFD84A; text-underline-offset: 3px; }
+    .holiday a:hover { color: #FFFFFF; }
+    .lights { height: 30px; position: relative; overflow: hidden; pointer-events: none; }
+    .lights span { position: absolute; inset: 0; background-repeat: repeat-x; background-size: 180px 30px; }
+    .lights .a { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%2230%22%3E%3Cpath d=%22M0 3Q30 15 60 3T120 3T180 3%22 fill=%22none%22 stroke=%22%233E4A42%22 stroke-width=%221.5%22/%3E%3Crect x=%2227.5%22 y=%229%22 width=%225%22 height=%224%22 rx=%221%22 fill=%22%233E4A42%22/%3E%3Cpath d=%22M30 12c-4.5 0-6 4-6 7.5c0 3.5 2.6 6.5 6 6.5s6-3 6-6.5c0-3.5-1.5-7.5-6-7.5z%22 fill=%22%23E3342B%22/%3E%3Cellipse cx=%2228%22 cy=%2217%22 rx=%221.4%22 ry=%222.6%22 fill=%22%23FFFFFF%22 opacity=%22.55%22/%3E%3Crect x=%2287.5%22 y=%229%22 width=%225%22 height=%224%22 rx=%221%22 fill=%22%233E4A42%22/%3E%3Cpath d=%22M90 12c-4.5 0-6 4-6 7.5c0 3.5 2.6 6.5 6 6.5s6-3 6-6.5c0-3.5-1.5-7.5-6-7.5z%22 fill=%22%231F9D5B%22/%3E%3Cellipse cx=%2288%22 cy=%2217%22 rx=%221.4%22 ry=%222.6%22 fill=%22%23FFFFFF%22 opacity=%22.55%22/%3E%3Crect x=%22147.5%22 y=%229%22 width=%225%22 height=%224%22 rx=%221%22 fill=%22%233E4A42%22/%3E%3Cpath d=%22M150 12c-4.5 0-6 4-6 7.5c0 3.5 2.6 6.5 6 6.5s6-3 6-6.5c0-3.5-1.5-7.5-6-7.5z%22 fill=%22%23FFCF1A%22/%3E%3Cellipse cx=%22148%22 cy=%2217%22 rx=%221.4%22 ry=%222.6%22 fill=%22%23FFFFFF%22 opacity=%22.55%22/%3E%3C/svg%3E"); }
+    .lights .b { background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%2230%22%3E%3Cdefs%3E%3CradialGradient id=%22g%22%3E%3Cstop offset=%220%22 stop-color=%22%23FFE38A%22 stop-opacity=%22.9%22/%3E%3Cstop offset=%221%22 stop-color=%22%23FFE38A%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx=%2230%22 cy=%2219%22 r=%2212%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%22150%22 cy=%2219%22 r=%2212%22 fill=%22url(%23g)%22/%3E%3C/svg%3E"); animation: twinkle 1.8s ease-in-out infinite alternate; }
+    @keyframes twinkle { from { opacity: 1; } to { opacity: 0; } }
+    .canvas .snow { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22240%22 height=%22240%22%3E%3Cg fill=%22none%22 stroke=%22%23FFFFFF%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M30 33V47M23.9 36.5L36.1 43.5M23.9 43.5L36.1 36.5%22/%3E%3Cpath d=%22M150 15V25M145.7 17.5L154.3 22.5M145.7 22.5L154.3 17.5%22/%3E%3Cpath d=%22M200 122V138M193.1 126.0L206.9 134.0M193.1 134.0L206.9 126.0%22/%3E%3Cpath d=%22M90 164V176M84.8 167.0L95.2 173.0M84.8 173.0L95.2 167.0%22/%3E%3Cpath d=%22M40 216V224M36.5 218.0L43.5 222.0M36.5 222.0L43.5 218.0%22/%3E%3Cpath d=%22M130 91V99M126.5 93.0L133.5 97.0M126.5 97.0L133.5 93.0%22/%3E%3C/g%3E%3C/svg%3E"); background-size: 240px 240px;
+      filter: drop-shadow(0 0 1px rgba(60, 90, 120, .55));
+      animation: snowfall 18s linear infinite; opacity: .75; }
+    @keyframes snowfall { from { background-position: 0 0; } to { background-position: 60px 240px; } }
+    @media (prefers-reduced-motion: reduce) { .lights .b, .canvas .snow { animation: none; } }
   </style>
 </head>
 <body>
+  <p class="holiday">Happy holidays from Marquee. New: a quiet holiday sound to work along to. <a href="#what">See what it does</a></p>
   <header class="nav">
     <div class="wrap">
-      <a class="mark" href="#top"><img src="assets/logo.svg" alt="">Marquee</a>
+      <a class="mark" href="#top"><img src="assets/logo-christmas.svg" alt="">Marquee</a>
       <nav>
         <a class="opt" href="#what">What it does</a>
         <a class="opt" href="#clipboard">Clipboard</a>
@@ -402,12 +423,14 @@
         <a href="https://github.com/Treposting/marquee">GitHub</a>
       </nav>
     </div>
+    <div class="lights" aria-hidden="true"><span class="a"></span><span class="b"></span></div>
   </header>
 
   <main id="top">
     <div class="hero">
       <div class="wrap">
         <div class="canvas" id="canvas" aria-label="Interactive capture demo">
+          <div class="snow" aria-hidden="true"></div>
           <div class="ruler c" aria-hidden="true"></div><div class="ruler x" id="rx" aria-hidden="true"></div><div class="ruler y" id="ry" aria-hidden="true"></div>
           <p class="label hint"><b>⌥⇧⌘A</b>&nbsp; Drag anywhere here to try a capture</p>
           <div class="thesis" id="thesis">
@@ -508,6 +531,11 @@
             <h3>Paste</h3>
             <p>Pick an item from your history and it goes straight into the app you were typing in.</p>
             <span class="keys"><kbd>↩</kbd><kbd>⌘1–9</kbd></span>
+          </li>
+          <li class="verb">
+            <h3>Unwind</h3>
+            <p>For the holidays, turn on a quiet music-box "Silent Night" that loops while you work, or play your own audio file or internet radio stream. It pauses while you record.</p>
+            <span class="keys"><span class="label">Settings or the menu bar</span></span>
           </li>
         </ul>
       </div>
@@ -613,7 +641,7 @@
 
   <footer class="site">
     <div class="wrap">
-      <a class="mark" href="#top" style="font-size:15px"><img src="assets/logo.svg" alt="" style="width:22px;height:22px">Marquee</a>
+      <a class="mark" href="#top" style="font-size:15px"><img src="assets/logo-christmas.svg" alt="" style="width:22px;height:22px">Marquee</a>
       <nav>
         <a href="https://github.com/Treposting/marquee/releases">Releases</a>
         <a href="https://github.com/Treposting/marquee/blob/main/docs/HOW-IT-WORKS.md">How it works</a>

@@ -36,9 +36,9 @@ final class MeasureView: NSView {
     private var lastText: String?
     private var showPixels = false
 
-    private static let tape = NSColor(calibratedRed: 1, green: 0.812, blue: 0.102, alpha: 1)
-    private static let ink = NSColor(calibratedRed: 0.114, green: 0.114, blue: 0.122, alpha: 1)
-    private static let guideColor = NSColor(calibratedRed: 1, green: 0.271, blue: 0.533, alpha: 1)
+    private static let tape = Brand.coralNS
+    private static let ink = Brand.plumNS
+    private static let guideColor = NSColor(calibratedRed: 0.18, green: 0.6, blue: 1, alpha: 1)
 
     /// How close, in points, the pointer has to be to grab a guide or snap one to an edge.
     private static let guideReach: CGFloat = 4

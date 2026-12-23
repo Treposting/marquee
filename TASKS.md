@@ -103,6 +103,8 @@ Built and passing CI, but not yet tried by hand:
 
 ## Next up
 
+- **January: switch back to the usual icon.** Put `standard` in `scripts/icon-edition` (the app icon), point `site/index.html` back to `assets/logo.svg` and `assets/favicon.svg`, take out the holiday ribbon, lights and snow (the "Holidays" CSS block and the `.holiday`, `.lights` and `.snow` elements), then release. The originals (`scripts/make-icon.swift`, `site/assets/logo.svg`) were never changed. The holiday sound can stay as an option.
+
 1. **Custom domain**: point marquee.nahid.bd at GitHub Pages: add `site/CNAME` containing `marquee.nahid.bd`, update links in README / site / `video/demo.html` if the canonical URL changes. Needs a DNS CNAME `marquee → treposting.github.io` at the domain provider.
 2. **Social versions of the demo**: square (1080×1080) and vertical (1080×1920) renders. Make `video/demo.html` size-aware or add a layout per format.
 

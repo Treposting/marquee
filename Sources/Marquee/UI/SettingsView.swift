@@ -170,6 +170,7 @@ private struct CaptureSettings: View {
                 }
                 LaunchAtLoginToggle()
             }
+            HolidaySoundSection()
             MenuBarIconSection()
             UpdatesSection()
         }
@@ -388,6 +389,93 @@ private struct UpdatesSection: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// Optional background sound: the built-in music box, a file, or a link.
+@MainActor
+private struct HolidaySoundSection: View {
+    @AppStorage(Preferences.Key.holidaySound.rawValue) private var enabled = false
+    @AppStorage(Preferences.Key.holidaySoundSource.rawValue) private var source = HolidaySound.Source.builtIn.rawValue
+    @AppStorage(Preferences.Key.holidaySoundFile.rawValue) private var file = ""
+    @AppStorage(Preferences.Key.holidaySoundLink.rawValue) private var link = ""
+    @AppStorage(Preferences.Key.holidaySoundVolume.rawValue) private var volume = 0.35
+    @State private var draftLink = ""
+    @State private var linkError: String?
+
+    private var chosen: HolidaySound.Source { HolidaySound.Source(rawValue: source) ?? .builtIn }
+
+    var body: some View {
+        Section("Holiday sound") {
+            Toggle("Play a holiday sound in the background", isOn: $enabled)
+                .onChange(of: enabled) { _ in changed() }
+            Picker("Sound", selection: $source) {
+                ForEach(HolidaySound.Source.allCases) { option in
+                    Text(option.title).tag(option.rawValue)
+                }
+            }
+            .onChange(of: source) { _ in changed() }
+            if chosen == .file {
+                HStack {
+                    Text(file.isEmpty ? "No file chosen" : (file as NSString).lastPathComponent)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                    Spacer()
+                    Button("Choose…", action: chooseFile)
+                }
+            }
+            if chosen == .link {
+                HStack {
+                    TextField("Link", text: $draftLink, prompt: Text("https://…"))
+                        .labelsHidden()
+                        .onSubmit(useLink)
+                    Button("Play", action: useLink)
+                }
+                if let linkError {
+                    Text(linkError)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                }
+            }
+            HStack {
+                Image(systemName: "speaker.fill").foregroundStyle(.secondary)
+                Slider(value: $volume, in: 0...1)
+                    .onChange(of: volume) { value in HolidaySound.shared.setVolume(value) }
+                Image(systemName: "speaker.wave.3.fill").foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Volume")
+            Text("Loops quietly while Marquee runs and pauses during recordings. Links can be a direct audio file or an internet radio stream.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .onAppear { draftLink = link }
+    }
+
+    private func changed() {
+        HolidaySound.shared.update()
+        NotificationCenter.default.post(name: HolidaySound.didChange, object: nil)
+    }
+
+    private func useLink() {
+        linkError = HolidaySound.linkProblem(draftLink)
+        guard linkError == nil else { return }
+        link = draftLink.trimmingCharacters(in: .whitespacesAndNewlines)
+        enabled = true
+        changed()
+    }
+
+    private func chooseFile() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowedContentTypes = [.audio]
+        if panel.runModal() == .OK, let url = panel.url {
+            file = url.path
+            enabled = true
+            changed()
         }
     }
 }
