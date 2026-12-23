@@ -4,6 +4,9 @@ All notable changes to Marquee. Versions follow [semantic versioning](https://se
 
 ## Unreleased
 
+### Fixed
+- **The recording time no longer stays in the menu bar after you stop.** Sometimes the last time (say "0:30") stayed next to the Marquee icon after a recording ended. It now goes away as soon as you stop.
+
 ## 0.5.23 — 2026-12-01
 
 ### Added

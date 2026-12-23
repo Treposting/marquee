@@ -470,6 +470,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             button.image = Self.idleIcon
             button.title = ""
+            button.imagePosition = .imageOnly
             button.toolTip = nil
             updateBadge()
             button.action = nil
@@ -479,7 +480,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func updateRecordingTime() {
-        guard let button = statusItem.button, let start = RecordingController.shared.startDate else { return }
+        // A tick queued just before Stop can arrive after the menu bar was reset, while the
+        // recording is still saving (startDate is set until then): it must not bring the time back.
+        guard recordingTimer != nil, let button = statusItem.button,
+              let start = RecordingController.shared.startDate else { return }
         recordingDotVisible.toggle()
         button.image = Self.recordingDot(visible: recordingDotVisible)
         button.title = " " + ElapsedTime.format(Date().timeIntervalSince(start))
