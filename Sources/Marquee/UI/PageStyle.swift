@@ -26,6 +26,25 @@ struct PageHeader<Controls: View>: View {
     @ViewBuilder var controls: Controls
 
     var body: some View {
+        // Side by side when there's room; in a narrow window the controls move under the title
+        // instead of squeezing it.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 16) {
+                heading
+                Spacer(minLength: 12)
+                controlGroup
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                heading
+                controlGroup
+            }
+        }
+        .padding(.horizontal, Page.gutter)
+        .padding(.top, 22)
+        .padding(.bottom, 14)
+    }
+
+    private var heading: some View {
         HStack(alignment: .center, spacing: 16) {
             if let icon {
                 Image(nsImage: icon)
@@ -36,22 +55,24 @@ struct PageHeader<Controls: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 26, weight: .bold))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle)
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
             }
-            Spacer(minLength: 12)
-            GlassGroup(spacing: 8) {
-                HStack(spacing: 8) { controls }
-            }
         }
-        .padding(.horizontal, Page.gutter)
-        .padding(.top, 22)
-        .padding(.bottom, 14)
+    }
+
+    private var controlGroup: some View {
+        GlassGroup(spacing: 8) {
+            HStack(spacing: 8) { controls }
+        }
     }
 }
 

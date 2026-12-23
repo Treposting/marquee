@@ -71,6 +71,9 @@ struct SettingsView: View {
                     } label: {
                         Label(item.rawValue, systemImage: item.symbol)
                             .labelStyle(TabLabelStyle(showsTitle: titles))
+                            .lineLimit(1)
+                            // Titles never wrap: when they don't fit, the bar switches to icons.
+                            .fixedSize()
                             .font(.system(size: 12.5, weight: selected ? .semibold : .medium))
                             .foregroundStyle(selected ? Color.white : Color.primary)
                             .padding(.horizontal, 14)

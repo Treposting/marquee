@@ -37,6 +37,9 @@ A free, open-source menu-bar app for macOS that takes screenshots and screen rec
 
 ## What's new
 
+**0.5.26**
+- **Fix**: page titles and Settings tabs stay readable when the Marquee window is narrow.
+
 **0.5.25**
 - **Holiday sound**: an optional, quiet music-box "Silent Night" (or your own file or radio link) that loops while you work and pauses while you record. Settings → Capture, or the menu bar menu.
 - **Christmas icon** for the season, and new coral and gold colors for selections and the Screenshot button.
