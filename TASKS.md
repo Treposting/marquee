@@ -1,6 +1,6 @@
 # Tasks
 
-Status as of v0.5.23 (2026-12-01). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
+Status as of v0.5.24 (2026-12-23). Project context and conventions are in [CLAUDE.md](CLAUDE.md); release history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Done
 
@@ -53,6 +53,7 @@ Status as of v0.5.23 (2026-12-01). Project context and conventions are in [CLAUD
 
 Each release adds a "What's new" entry to README.md, a dated CHANGELOG section, and a line here.
 
+- **0.5.24:** fix: the recording time cleared from the menu bar when a recording stops
 - **0.5.23:** screenshot backgrounds; crop, spotlight, magnifier, boxed text; Library search by text
 - **0.5.22:** annotate image files from Finder, the Dock and the menus
 - **0.5.21:** Copy Text reads QR codes and barcodes; HIG design pass (glass only on floating controls, content surfaces, color budget, 20 pt targets, Reduce Motion, Increase Contrast, VoiceOver labels)

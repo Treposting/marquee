@@ -37,6 +37,9 @@ A free, open-source menu-bar app for macOS that takes screenshots and screen rec
 
 ## What's new
 
+**0.5.24**
+- **Fix**: the recording time no longer stays in the menu bar after you stop recording.
+
 **0.5.23**
 - **Backgrounds**: set a screenshot on a gradient, a color or your wallpaper, with padding, rounded corners, a shadow and a 1:1, 4:3 or 16:9 shape (B in the editor).
 - **New annotation tools**: Crop (C), Spotlight (S), Magnifier (M), and text on a colored box.
